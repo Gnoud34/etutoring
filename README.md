@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# eTutoring
 
-## Getting Started
+## 🚀 Overview
+eTutoring is an online learning management system designed to manage students and tutors. It provides real-time communication, course management, and scheduling functionalities.
 
-First, run the development server:
+## 📌 Features
+- **User Roles:**
+  - Admin
+  - Tutor (Teacher)
+  - Student
 
-```bash
+- **Core Functionalities:**
+  - Tutors and Students management
+  - Student attendance tracking
+  - Homework assignments and submissions
+  - Real-time chat between students and tutors (using Supabase Realtime)
+  - Email notifications for schedule updates (using Resend)
+  - Online meeting integration (using Google Meet)
+
+## 🛠 Tech Stack
+- **Frontend:** Next.js 15.1.7 (App Router), React 19, Tailwind CSS, ShadCN UI
+- **Backend:** Next.js API routes, Supabase, Prisma
+- **Authentication & Database:** Supabase
+- **Messaging:** Supabase Realtime
+- **Email Service:** Resend
+- **Calendar & Scheduling:** @react-big-calendar, Google Meet
+- **Deployment:** Coolify (CI/CD from GitHub)
+
+## 🚀 Getting Started
+
+### 1️⃣ Prerequisites
+- **Node.js** (v18+)
+- **npm**
+- **Supabase Account**
+- **Resend API Key**
+
+### 2️⃣ Installation
+Clone the repository:
+```
+git clone https://github.com/Nabi188/etutoring.git
+cd etutoring
+```
+Install dependencies
+```
+npm install
+```
+### 3️⃣ Configuration
+Create a `.env` file in the root directory and add the required environment variables:
+```
+DATABASE_URL=your-supabase-url
+RESEND_API_KEY=your-resend-api-key
+```
+### 4️⃣ Running the Project
+Start the development server
+```
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+The app will be available at `http://localhost:3000`
+
+### 5️⃣ Database Setup
+Run the following command to apply database migrations:
+```
+npx prisma migrate dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 6️⃣ Deployment with Coolify
+This project is automatically deployed using Coolify with CI/CD from Github.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+If you want to deploy this app on Vercel, add `prisma generate && prisma migrate deploy && next build` to the `vercel-build` script of the app
+```
+//package.json
+{
+  ...
+  "scripts" {
+    "vercel-build": "prisma generate && prisma migrate deploy && next build",
+  }
+  ...
+}
+```
+or Overide Build command at Vercel Build & Developments Settings with `prisma generate && prisma migrate deploy && next build`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# 👨‍💻 Contributors
+- [NGUYEN THAI BINH](https://github.com/Nabi188)
+- [LO MINH TUAN](#)
