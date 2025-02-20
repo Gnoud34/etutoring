@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/client/Footer";
 import { ThemeProvider } from "@/components/client/Theme-Provider";
+import Navbar from "@/components/client/Navbar";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -13,6 +14,13 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Etutoring | digii.vn",
   description: "Etutoring system | Powered by digii.vn",
+};
+
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
 };
 
 export default function RootLayout({
@@ -30,7 +38,8 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <div className="flex flex-col min-h-screen">
-            <main className="flex-1">{children}</main>
+            <Navbar />
+            <main className="flex-grow">{children}</main>
             <Footer />
           </div>
         </ThemeProvider>
