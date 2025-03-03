@@ -7,7 +7,6 @@ interface User {
   id: string;
   username: string | null;
   email: string;
-  // Thêm các thuộc tính khác của User từ Prisma schema của bạn
 }
 
 export default function UserList() {

@@ -4,7 +4,6 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  // Tạo người dùng mẫu
   const users = [
     {
       fullName: 'Koi the Fish',

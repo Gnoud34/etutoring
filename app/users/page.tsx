@@ -9,7 +9,6 @@ interface User {
   email: string;
   fullName: string;
   role: string;
-  // Thêm các thuộc tính khác của User nếu cần
 }
 
 const UsersPage = () => {
