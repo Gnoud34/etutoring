@@ -1,17 +1,11 @@
-// Test dark mode toggle
-// TODO: Add dark mode toggle to the header
-"use client"
-
-import { Button } from "@/components/ui/button";
-
+// app/page.tsx
+import UserList from '@/components/UserList';
 
 export default function Home() {
-
-
   return (
     <div>
-      <p>HOMEPAGE</p>
-      <Button>Click me</Button>
+      <h1>User List</h1>
+      <UserList />
     </div>
   );
 }
