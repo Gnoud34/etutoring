@@ -9,6 +9,14 @@ interface User {
   email: string;
   fullName: string;
   role: string;
+  gender: string | null;
+  dateOfBirth: Date | null;
+  phoneNumber: string | null;
+  address: string | null;
+  avatarUrl: string | null;
+  createdAt: Date; 
+
+
 }
 
 const UsersPage = () => {
@@ -18,19 +26,19 @@ const UsersPage = () => {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const response = await fetch('/api/users'); // Gọi API endpoint
+        const response = await fetch('/api/users'); // Call API endpoint
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
         const data = await response.json();
         setUsers(data);
 } catch (e: unknown) {
-    let errorMessage = 'Có lỗi xảy ra khi lấy dữ liệu.';
+    let errorMessage = 'Error while take infor.';
     if (e instanceof Error) {
         errorMessage = e.message;
     }
     setError(errorMessage);
-    console.error("Lỗi fetch:", e);
+    console.error("Fetch error:", e);
 }
   
     };
@@ -39,19 +47,52 @@ const UsersPage = () => {
   }, []);
 
   if (error) {
-    return <div>Lỗi: {error}</div>;
+    return <div>Error: {error}</div>;
   }
 
   return (
     <div>
       <h1>Danh sách người dùng</h1>
-      <ul>
-        {users.map((user) => (
-          <li key={user.id}>
-            {user.fullName} ({user.email}) - {user.role}
-          </li>
-        ))}
-      </ul>
+      <table border={1} cellPadding={10}>
+        <thead>
+          <tr>
+            {/* <th>ID</th> */}
+            {/* <th>Avatar</th> */}
+            <th>Name</th>
+            <th>Email</th>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Gender</th>
+            <th>DoB</th>
+            <th>Phone Num</th>
+            <th>Address</th>
+            <th>Create At</th>
+          </tr>
+        </thead>
+        <tbody>
+          {users.map((user) => (
+            <tr key={user.id}>
+              {/* <td>{user.id}</td> */}
+              {/* <td>
+                {user.avatarUrl ? (
+                  <img src={user.avatarUrl} alt="Avatar" width={50} height={50} />
+                ) : (
+                  "N/A"
+                )}
+              </td> */}
+              <td>{user.fullName}</td>
+              <td>{user.email}</td>
+              <td>{user.username ?? "N/A"}</td>
+              <td>{user.role}</td>
+              <td>{user.gender ?? "N/A"}</td>
+              <td>{user.dateOfBirth ? new Date(user.dateOfBirth).toLocaleDateString(): "N/A"}</td>
+              <td>{user.phoneNumber ?? "N/A"}</td>
+              <td>{user.address ?? "N/A"}</td>
+              <td>{new Date(user.createdAt).toLocaleDateString()}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 };
