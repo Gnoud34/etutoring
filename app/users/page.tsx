@@ -52,7 +52,7 @@ const UsersPage = () => {
 
   return (
     <div>
-      <h1>Danh sách người dùng</h1>
+      <h1>List User</h1>
       <table border={1} cellPadding={10}>
         <thead>
           <tr>
