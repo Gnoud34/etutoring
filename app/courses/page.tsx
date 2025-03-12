@@ -13,7 +13,6 @@ interface Course {
 
 export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -25,15 +24,12 @@ export default function CoursesPage() {
         setCourses(data);
       } catch (error) {
         setError(error instanceof Error ? error.message : 'Failed to load courses');
-      } finally {
-        setLoading(false);
-      }
+      } 
     }
 
     fetchCourses();
   }, []);
 
-  if (loading) return <p>Loading courses...</p>;
   if (error) return <p>Error: {error}</p>;
 
   return (

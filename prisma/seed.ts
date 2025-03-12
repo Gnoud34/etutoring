@@ -2,6 +2,7 @@
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
+await prisma.user.deleteMany();
 
 async function main() {
 // Create Tutors
@@ -15,7 +16,7 @@ const tutor1 = await prisma.user.create({
     dateOfBirth: new Date("1980-05-15"),
     phoneNumber: "34567788",
     address: "123 Ngo Quyen Lane",
-    avatarUrl: "aaaa",  
+    avatarUrl: "app\public\faceSample.png",  
   },
 });
 
@@ -29,7 +30,7 @@ const tutor2 = await prisma.user.create({
     dateOfBirth: new Date("1985-08-20"),
     phoneNumber: "01234567",
     address: "789 Duong Dinh Nghe Street",
-    avatarUrl: "eeee",
+    avatarUrl: "app\public\faceSample.png",
   },
 });
 
@@ -44,7 +45,7 @@ const student1 = await prisma.user.create({
     dateOfBirth: new Date("2002-09-25"),
     phoneNumber: "12345678",
     address: "456 Lang Road",
-    avatarUrl: "hhhh",
+    avatarUrl: "app\public\faceSample.png",
   },
 });
 
@@ -58,7 +59,7 @@ const student2 = await prisma.user.create({
     dateOfBirth: new Date("2003-07-15"),
     phoneNumber: "3452012",
     address: "321 Hao Nam Street",
-    avatarUrl: "tttt",
+    avatarUrl: "app\public\faceSample.png",
   },
 });
 
@@ -72,7 +73,7 @@ const student3 = await prisma.user.create({
     dateOfBirth: new Date("2003-12-05"),
     phoneNumber: "4567823",
     address: "567 Vu Tu",
-    avatarUrl: "cccc",
+    avatarUrl: "app\public\faceSample.png",
   },
 });
 
