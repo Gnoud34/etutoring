@@ -31,3 +31,39 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
+//update course info
+export async function PUT(req: Request, { params }: { params: { id: string } }) {
+  try {
+    const body = await req.json();
+    const updatedCourse = await prisma.course.update({
+      where: { id: params.id },
+      data: { name: body.name, description: body.description, tutorId: body.tutorId },
+    });
+    return NextResponse.json(updatedCourse);
+  } catch (error) {
+    console.error('Database error:', error);
+    return NextResponse.json({ error: "Error while update course" }, { status: 500 });
+  }
+}
+// delete course
+
+export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+  try {
+    // Đảm bảo await params trước khi sử dụng
+    const { id } = await params;
+
+    if (!id) {
+      return NextResponse.json({ error: "Need course ID" }, { status: 400 });
+    }
+
+    // Xóa khóa học
+    await prisma.course.delete({ where: { id } });
+
+    return NextResponse.json({ message: "Xóa course thành công" });
+  } catch (error) {
+    console.error('Database error:', error);
+    return NextResponse.json({ error: "Lỗi khi xóa khóa học" }, { status: 500 });
+  }
+}
+
+

@@ -1,7 +1,9 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client';
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import router from 'next/router';
 
 interface Student {
   student: { id: string; fullName: string; email: string };
@@ -23,11 +25,13 @@ interface Course {
   schedules: Schedule[];
 }
 
-export default function CourseDetailPage() {
+export default function CourseDetailPage({ params }: { params: { id: string } }) {
   const { id } = useParams();
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  
 
   useEffect(() => {
     async function fetchCourse() {
@@ -45,6 +49,8 @@ export default function CourseDetailPage() {
 
     if (id) fetchCourse();
   }, [id]);
+
+
 
   if (loading) return <p>Loading course details...</p>;
   if (error) return <p>Error: {error}</p>;
@@ -87,6 +93,12 @@ export default function CourseDetailPage() {
       ) : (
         <p>Blank.</p>
       )}
+
+      <button onClick={() => fetch(`/api/courses/${params.id}`, { method: "DELETE" })}>
+        Xóa khóa học
+        
+      </button>
+
     </div>
   );
 }

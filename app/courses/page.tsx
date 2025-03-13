@@ -35,6 +35,7 @@ export default function CoursesPage() {
   return (
     <div>
       <h1>List Courses:</h1>
+      <Link href="/courses/new" style={{ fontWeight: 'bold' }} >Tạo khóa học</Link>
       <ul>
         {courses.map((course) => (
           <li key={course.id}>

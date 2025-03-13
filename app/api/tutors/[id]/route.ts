@@ -40,3 +40,13 @@ export async function GET (req: NextRequest, {params} : {params: {id: string }})
 
     }
 }
+
+export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+    try {
+      await prisma.course.delete({ where: { id: params.id } });
+      return NextResponse.json({ message: "Delete succesful" });
+    } catch (error) {
+        console.error("Internal Server Error:",error);
+      return NextResponse.json({ error: "Error delete course" }, { status: 500 });
+    }
+  }

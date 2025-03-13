@@ -17,3 +17,36 @@ export async function GET() {
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json(); 
+
+    console.log("Received data in API:", body);
+
+    const { name, description, tutorId } = body; 
+
+    if (!tutorId) { 
+      return NextResponse.json({ error: "Need tutor ID" }, { status: 400 });
+    }
+
+    // Kiểm tra tutor có tồn tại không
+    const existTutor = await prisma.user.findUnique({
+      where: { id: tutorId },
+    });
+
+    if (!existTutor) {
+      return NextResponse.json({ error: "Tutor doesn't exist" }, { status: 404 });
+    }
+
+    // Tạo khóa học
+    const newCourse = await prisma.course.create({
+      data: { name, description, tutorId },
+    });
+
+    return NextResponse.json(newCourse, { status: 201 });
+  } catch (error) {
+    console.error("Error creating course:", error);
+    return NextResponse.json({ error: "Lỗi khi tạo khóa học" }, { status: 500 });
+  }
+}
