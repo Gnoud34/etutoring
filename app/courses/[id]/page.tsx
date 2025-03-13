@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import router from 'next/router';
+import { useRouter } from "next/navigation";
 
 interface Student {
   student: { id: string; fullName: string; email: string };
@@ -30,6 +30,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
   
 
@@ -50,7 +51,26 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
     if (id) fetchCourse();
   }, [id]);
 
+const handleDelete = async () => {
+    try {
+      const confirmDelete = window.confirm('Are you sure you want to delete this course?');
+      if (!confirmDelete) return; // Nếu người dùng không xác nhận xóa, hủy bỏ hành động
 
+      const res = await fetch(`/api/courses/${id}`, {
+        method: 'DELETE',
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        // Sau khi xóa thành công, chuyển hướng người dùng về trang danh sách khóa học
+        router.push("/courses");
+      } else {
+        console.error('Error deleting course:', data);
+      }
+    } catch (error) {
+      console.error('Error deleting course:', error);
+    }
+  };
 
   if (loading) return <p>Loading course details...</p>;
   if (error) return <p>Error: {error}</p>;
@@ -94,7 +114,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
         <p>Blank.</p>
       )}
 
-      <button onClick={() => fetch(`/api/courses/${params.id}`, { method: "DELETE" })}>
+      <button onClick={handleDelete}>
         Xóa khóa học
         
       </button>

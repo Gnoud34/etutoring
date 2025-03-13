@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
+
 export default function CreateCourse() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
