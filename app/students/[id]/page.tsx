@@ -12,13 +12,12 @@ interface Student {
 }
 
 export default function StudentDetailPage() {
-  const { id } = useParams(); // Dùng useParams() thay vì nhận từ props
+  const { id } = useParams(); 
   const [student, setStudent] = useState<Student | null>(null);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchStudent() {
-      if (!id) return; // Kiểm tra nếu ID không tồn tại
+      if (!id) return; 
 
       try {
         const response = await fetch(`/api/students/${id}`); // Đúng URL API
@@ -26,14 +25,13 @@ export default function StudentDetailPage() {
         const data = await response.json();
         setStudent(data);
       } catch (error) {
-        setError(error instanceof Error ? error.message : "Failed to load student info");
-      }
+        console.error("Failed to load tutor info", error);
+    }
     }
 
     fetchStudent();
   }, [id]); // Theo dõi thay đổi của ID
 
-  if (error) return <div>Error: {error}</div>;
   if (!student) return <div>Loading student info...</div>;
 
   return (
