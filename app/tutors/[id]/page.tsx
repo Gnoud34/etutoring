@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 
 interface Tutor {
@@ -10,6 +11,8 @@ interface Tutor {
     dateOfBirth: string | null;
     phoneNumber: string | null;
     address: string | null;
+    email : string;
+    avatarUrl: string | null;
 }
 
 export default function TutorDetailPage(){
@@ -37,12 +40,32 @@ export default function TutorDetailPage(){
 
     return (
         <div>
-          <h1>Student Info</h1>
+          <h1>Tutor Info</h1>
+          <p>{tutor.avatarUrl && tutor.avatarUrl.startsWith("http") ? (
+                            <Image
+                                src={tutor.avatarUrl}
+                                alt="Tutor avatar"
+                                width={50}
+                                height={50}
+                                
+                            />
+                        ) : (
+                            <Image
+                                src="/faceSample.png"
+                                alt="Default avatar"
+                                width={50}
+                                height={50}
+                                
+                            />
+                        )}       
+            </p>
           <h2>{tutor.fullName}</h2>
           <p>Gender: {tutor.gender}</p>
           <p>Date of Birth: {tutor.dateOfBirth}</p>
           <p>Phone: {tutor.phoneNumber}</p>
+          <p>Email: {tutor.email}</p>
           <p>Address: {tutor.address}</p>
-        </div>
+
+         </div>
       );
 }

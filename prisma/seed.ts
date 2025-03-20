@@ -1,40 +1,44 @@
-// prisma/seed.ts
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
-await prisma.user.deleteMany();
 
 async function main() {
-// Create Tutors
-const tutor1 = await prisma.user.create({
-  data: {
-    username: "tutor1",
-    fullName: "Tran Long",
-    email: "tutor1@example.com",
-    role: "TUTOR",
-    gender: "Male",
-    dateOfBirth: new Date("1980-05-15"),
-    phoneNumber: "34567788",
-    address: "123 Ngo Quyen Lane",
-    avatarUrl: "app\public\faceSample.png",  
-  },
-});
+  // Xóa dữ liệu cũ
+  await prisma.courseStudent.deleteMany();
+  await prisma.course.deleteMany();
+  await prisma.user.deleteMany();
 
-const tutor2 = await prisma.user.create({
-  data: {
-    username: "tutor2",
-    fullName: "Tran Binh",
-    email: "tutor2@example.com",
-    role: "TUTOR",
-    gender: "Female",
-    dateOfBirth: new Date("1985-08-20"),
-    phoneNumber: "01234567",
-    address: "789 Duong Dinh Nghe Street",
-    avatarUrl: "app\public\faceSample.png",
-  },
-});
+  // Tạo Tutors
+  const tutor1 = await prisma.user.create({
+    data: {
+      username: "tutor1",
+      fullName: "Tran Long",
+      email: "tutor1@example.com",
+      role: "TUTOR",
+      gender: "Male",
+      dateOfBirth: new Date("1980-05-15"),
+      phoneNumber: "34567788",
+      address: "123 Ngo Quyen Lane",
+      avatarUrl: "app/public/faceSample.png",
+    },
+  });
 
-// Create Students
+  const tutor2 = await prisma.user.create({
+    data: {
+      username: "tutor2",
+      fullName: "Tran Binh",
+      email: "tutor2@example.com",
+      role: "TUTOR",
+      gender: "Female",
+      dateOfBirth: new Date("1985-08-20"),
+      phoneNumber: "01234567",
+      address: "789 Duong Dinh Nghe Street",
+      avatarUrl: "app/public/faceSample.png",
+    },
+  });
+
+  // Tạo Students
+
 const student1 = await prisma.user.create({
   data: {
     username: "student1",
@@ -77,32 +81,37 @@ const student3 = await prisma.user.create({
   },
 });
 
-// Create Courses
-const course1 = await prisma.course.create({
-  data: {
-    name: "Math101",
-    description: "Math fundemental.",
-    tutorId: tutor1.id,
-  },
-});
 
-const course2 = await prisma.course.create({
-  data: {
-    name: "Phys101",
-    description: "Physics fundemental.",
-    tutorId: tutor2.id,
-  },
-});
+  // Tạo Courses
+  const course1 = await prisma.course.create({
+    data: {
+      name: "Math101",
+      description: "Math fundamental.",
+      tutorId: tutor1.id,
+    },
+  });
 
-// Enroll Students in Courses
-await prisma.courseStudent.createMany({
-  data: [
-    { studentId: student1.id, courseId: course1.id, enrolledAt: new Date() },
-    { studentId: student2.id, courseId: course1.id, enrolledAt: new Date() },
-    { studentId: student3.id, courseId: course2.id, enrolledAt: new Date() },
-  ],
-});
+  const course2 = await prisma.course.create({
+    data: {
+      name: "Phys101",
+      description: "Physics fundamental.",
+      tutorId: tutor2.id,
+    },
+  });
 
+  // Đăng ký sinh viên vào khóa học
+  const enrollments = [
+    { studentId: student1?.id, courseId: course1.id },
+    { studentId: student2?.id, courseId: course1.id },
+    { studentId: student3?.id, courseId: course2.id },
+  ].map((enrollment) => ({
+    ...enrollment,
+    enrolledAt: new Date(),
+  }));
+
+  await prisma.courseStudent.createMany({ data: enrollments });
+
+  console.log("Seeding completed!");
 }
 
 main()
