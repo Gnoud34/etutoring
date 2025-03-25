@@ -4,9 +4,11 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useRouter } from "next/navigation";
+import Image from "next/image";
+
 
 interface Student {
-  student: { id: string; fullName: string; email: string };
+  student: { id: string; fullName: string; email: string; avatarUrl: string; };
 }
 
 interface Schedule {
@@ -32,7 +34,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
-  
+
 
   useEffect(() => {
     async function fetchCourse() {
@@ -51,7 +53,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
     if (id) fetchCourse();
   }, [id]);
 
-const handleDelete = async () => {
+  const handleDelete = async () => {
     try {
       const confirmDelete = window.confirm('Are you sure you want to delete this course?');
       if (!confirmDelete) return; // Nếu người dùng không xác nhận xóa, hủy bỏ hành động
@@ -89,18 +91,33 @@ const handleDelete = async () => {
       )}
 
       <h2>Student list:</h2>
-      {course.students.length > 0 ? (
-        <ul>
-          {course.students.map(({ student }) => (
-            <li key={student.id}>
-              {student.fullName} - {student.email}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>Blank.</p>
-      )}
+      <table style={{ width: "100%", marginTop: "20px", borderCollapse: "collapse" }}>
+        <thead>
+          <tr>
+            <th>Full Name</th>
+            <th>Avatar</th>
+            <th>Email</th>
+          </tr>
+        </thead>
+        <tbody>
 
+          {course.students.map(({ student }) => (
+            <tr key={student.id}>
+              <td>{student.fullName}</td>
+              <td>
+                <Image
+                  src={student.avatarUrl}
+                  alt={student.fullName}
+                  width={50}
+                  height={50}
+                  className="rounded-full"
+                /></td>
+              <td>{student.email}</td>
+
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <h2>Schedule:</h2>
       {course.schedules.length > 0 ? (
         <ul>
@@ -114,9 +131,10 @@ const handleDelete = async () => {
         <p>Blank.</p>
       )}
 
+
       <button onClick={handleDelete}>
         Xóa khóa học
-        
+
       </button>
 
     </div>
