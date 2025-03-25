@@ -1,52 +1,45 @@
 'use client';
-import Link from "next/link";
-// import Image from 'next/image'; 
+
 import { useEffect, useState } from "react";
+import StudentsTable from "@/components/client/Student-Table";
 
 
 interface Student {
     id: string;
-    fullName: string | null;
+    fullName: string;
+    phoneNumber: string;
     email: string;
-    // avatarUrl: string | null;
+    address: string;
 }
 
-export default function StudentPage(){
-    const [students, setStudents] = useState<Student[]> ([]);
-    const [error, setErrors] = useState<string | null> (null);
+export default function StudentPage() {
+    const [students, setStudents] = useState<Student[]>([]);
+    const [error, setError] = useState<string | null>(null);
+    const [loading, setLoading] = useState<boolean>(true);
 
     useEffect(() => {
-        async function fetchStudents(){
+        async function fetchStudents() {
             try {
                 const response = await fetch('/api/students');
-                if(!response.ok) throw new Error('HTTP error:  ${response.status}');
+                if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
                 const data = await response.json();
                 setStudents(data);
-            }
-            catch (error){
-                setErrors(error instanceof Error ? error.message : 'Failed to load students');
-
+            } catch (error) {
+                setError(error instanceof Error ? error.message : 'Failed to load students');
+            } finally {
+                setLoading(false);
             }
         }
         fetchStudents();
     }, []);
-    if (error) return <div>Error: {error}</div>;
-    if (!students.length) return <div>Loading students...</div>;
+
+    if (loading) return <div>Loading students...</div>;
+    if (error) return <div className="text-red-500">Error: {error}</div>;
 
     return (
-        <div>
-            <h1>Students</h1>
-            <ul>
-                    {students.map((student) => (
-                        <li key={student.id}>
-                            <Link href = {`/students/${student.id}`}> <span style = {{ fontWeight: 'bold' }}>{student.fullName}</span> </Link>
-                            <p>{student.email}</p>
-                            {/* <td><Image src =
-                            // { student.avatarUrl || "app\public\faceSample.png" } 
-                            //     alt="avatar" width= {50} height={50} /></td> */}
-                        </li>
-                    ))}
-            </ul>
+        <div className="container mx-auto p-4">
+            <h1 className="text-2xl font-bold mb-4">Students</h1>
+            <StudentsTable students={students} />
         </div>
-    )
+    );
 }
