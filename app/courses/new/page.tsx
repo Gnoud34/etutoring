@@ -73,7 +73,6 @@ export default function CreateCourse() {
         <input type="text" placeholder="Course Name" value={name} onChange={(e) => setName(e.target.value)} required />
         <textarea placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} />
 
-        {/* Chọn Tutor */}
         <select value={tutorId} onChange={(e) => setTutorId(e.target.value)} required>
           <option value="">Chọn Tutor</option>
           {tutors.map((tutor) => (
@@ -83,7 +82,6 @@ export default function CreateCourse() {
           ))}
         </select>
 
-        {/* Danh sách sinh viên dưới dạng bảng */}
         <table style={{ width: "100%", marginTop: "20px", borderCollapse: "collapse" }}>
           <thead>
             <tr>
