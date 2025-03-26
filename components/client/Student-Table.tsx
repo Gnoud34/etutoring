@@ -38,6 +38,7 @@ interface Student {
   email: string;
   address: string | null;
   avatarUrl?: string | null;
+  isSelected?: boolean;
 }
 
 export default function StudentsTable() {
@@ -46,6 +47,7 @@ export default function StudentsTable() {
   const [students, setStudents] = useState<Student[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
+  const [isAllSelected, setIsAllSelected] = useState(false);
 
   useEffect(() => {
     async function fetchStudents() {
@@ -53,7 +55,7 @@ export default function StudentsTable() {
         const response = await fetch("/api/students");
         if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
         const data = await response.json();
-        setStudents(data);
+        setStudents(data.map((student) => ({ ...student, isSelected: false })));
       } catch (error) {
         toast.error("Failed to fetch students");
       } finally {
@@ -93,12 +95,55 @@ export default function StudentsTable() {
     router.push(`/students/${id}?edit=true`);
   };
 
+  const handleSelectAll = () => {
+    const newIsAllSelected = !isAllSelected;
+    setIsAllSelected(newIsAllSelected);
+    setStudents(
+      students.map((student) => ({
+        ...student,
+        isSelected: newIsAllSelected,
+      }))
+    );
+  };
+
+  const handleIndividualSelect = (id: string) => {
+    const updatedStudents = students.map((student) =>
+      student.id === id
+        ? { ...student, isSelected: !student.isSelected }
+        : student
+    );
+    setStudents(updatedStudents);
+
+    // Check if all students are selected
+    const allSelected = updatedStudents.every((student) => student.isSelected);
+    setIsAllSelected(allSelected);
+  };
+
+  const selectedStudents = students.filter((student) => student.isSelected);
+
   if (isLoading) {
     return <div>Loading...</div>;
   }
 
   return (
     <div className="space-y-4">
+      {selectedStudents.length > 0 && (
+        <div className="flex items-center space-x-4 p-2 bg-secondary rounded-md">
+          <span>{selectedStudents.length} sinh viên được chọn</span>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => {
+              // Bulk delete functionality
+              const selectedIds = selectedStudents.map((student) => student.id);
+              selectedIds.forEach(handleDelete);
+            }}
+          >
+            Xóa các sinh viên đã chọn
+          </Button>
+        </div>
+      )}
+
       <div className="relative">
         <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
         <Input
@@ -113,7 +158,10 @@ export default function StudentsTable() {
           <TableHeader>
             <TableRow>
               <TableHead className="w-[50px]">
-                <Checkbox />
+                <Checkbox
+                  checked={isAllSelected}
+                  onCheckedChange={handleSelectAll}
+                />
               </TableHead>
               <TableHead className="w-[100px]">Hình ảnh</TableHead>
               <TableHead>Tên</TableHead>
@@ -127,7 +175,10 @@ export default function StudentsTable() {
             {filteredStudents.map((student) => (
               <TableRow key={student.id}>
                 <TableCell>
-                  <Checkbox />
+                  <Checkbox
+                    checked={student.isSelected}
+                    onCheckedChange={() => handleIndividualSelect(student.id)}
+                  />
                 </TableCell>
                 <TableCell>
                   <div className="relative h-12 w-12 overflow-hidden rounded-md">
@@ -135,8 +186,8 @@ export default function StudentsTable() {
                       <Image
                         src={student.avatarUrl}
                         alt={student.fullName}
-                        width={48} // Đặt kích thước cố định để tránh lỗi layout
-                        height={48}
+                        width={100} // Đặt kích thước cố định để tránh lỗi layout
+                        height={100}
                         className="object-cover rounded-md"
                       />
                     ) : (
