@@ -1,0 +1,113 @@
+[33mcommit 45d8700b3b24f083c06e9e6d40e3e5f306f49a8e[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mkoi[m[33m, [m[1;31morigin/koi[m[33m)[m
+Author: Gnoud34 <nguyenduonggit299@gmail.com>
+Date:   Fri Mar 21 05:25:49 2025 +0700
+
+    add coursestudent (remove the old seed data)
+
+[33mcommit ed477a30a0282740a99c0b707629f919a6cfe8aa[m
+Author: Gnoud34 <nguyenduonggit299@gmail.com>
+Date:   Fri Mar 14 03:28:33 2025 +0700
+
+    delete course
+
+[33mcommit d20f83ed619e0538feec44e8b6968ffe34efa59f[m
+Author: Gnoud34 <nguyenduonggit299@gmail.com>
+Date:   Fri Mar 14 03:04:17 2025 +0700
+
+    delete course
+
+[33mcommit 4892fa0f7e4d342c4167517233e6aa138bfead14[m
+Author: Gnoud34 <nguyenduonggit299@gmail.com>
+Date:   Thu Mar 13 22:23:49 2025 +0700
+
+    tutorDetail
+
+[33mcommit 8a3eef87c2348ed427008ce36f021752cf3faab1[m
+Author: Gnoud34 <nguyenduonggit299@gmail.com>
+Date:   Thu Mar 13 05:56:58 2025 +0700
+
+    tutor page
+
+[33mcommit e24833aaa440e95ce148e9fb012d692c651692c4[m
+Author: Gnoud34 <nguyenduonggit299@gmail.com>
+Date:   Thu Mar 13 05:41:24 2025 +0700
+
+    students
+
+[33mcommit e2a6cba9abb7e83182a9a559705c488f062982ed[m
+Author: Gnoud34 <nguyenduonggit299@gmail.com>
+Date:   Fri Mar 7 04:22:43 2025 +0700
+
+    add courses
+
+[33mcommit 16727b2df9161332389483fe6bbb71aea03a2a30[m
+Author: Gnoud34 <nguyenduonggit299@gmail.com>
+Date:   Thu Mar 6 05:35:27 2025 +0700
+
+    test view user
+
+[33mcommit b494000065cefe9165bff428414b66859069bf51[m
+Author: Gnoud34 <nguyenduonggit299@gmail.com>
+Date:   Thu Mar 6 05:11:38 2025 +0700
+
+    add more seed
+
+[33mcommit 78e39c96a80e76b87879d65d7085721a2a169b4f[m
+Author: Gnoud34 <nguyenduonggit299@gmail.com>
+Date:   Tue Mar 4 02:01:28 2025 +0700
+
+    cmt
+
+[33mcommit b96f89698ee19d87a9925cc405cf7ff15946da27[m
+Author: Gnoud34 <nguyenduonggit299@gmail.com>
+Date:   Tue Mar 4 01:47:45 2025 +0700
+
+    test user profile
+
+[33mcommit d2f2193a4c1eae97adcdbd94e0f14091ba001d1d[m
+Author: Nabi188 <frankcollins188@gmail.com>
+Date:   Fri Feb 21 23:32:26 2025 +0700
+
+    feat: add shadcn components
+
+[33mcommit f3c5eaef912bf07261c487cbee9b48223b5be0b4[m
+Author: Nabi188 <frankcollins188@gmail.com>
+Date:   Fri Feb 21 10:26:56 2025 +0700
+
+    -feat: Add database schema
+
+[33mcommit ce6bf57dadfc340b994509b49b99e7f004535413[m
+Author: bin <bin@bins-Mac-mini.local>
+Date:   Fri Feb 21 01:35:18 2025 +0700
+
+    feat: add navbar with theme toggle using shadCN components
+
+[33mcommit 2eed84bb71d251174c5a9027334bb29a918b613a[m
+Author: bin <bin@bins-Mac-mini.local>
+Date:   Thu Feb 20 13:36:39 2025 +0700
+
+    docs: add conventional commit guide
+
+[33mcommit 6a45318fe09d324188f8467683c7f400898eb30f[m
+Author: bin <bin@bins-Mac-mini.local>
+Date:   Thu Feb 20 13:23:28 2025 +0700
+
+    feat: add footer components and dark mode
+
+[33mcommit acc5672d4a038b36e8cc135b974f41988379acb3[m
+Author: bin <bin@bins-Mac-mini.local>
+Date:   Thu Feb 20 02:42:53 2025 +0700
+
+    docs: Update README file
+
+[33mcommit de5dbeec4abc1096edb3882f1d339bd93ace2e7f[m
+Author: bin <bin@bins-Mac-mini.local>
+Date:   Thu Feb 20 02:27:31 2025 +0700
+
+    chore: initalize eTutoring project with Next.js 15, Typescript, TailwindCSS, shadCN/UI and Prisma
+
+[33mcommit 7236441f4a1512ca5b267f8d7ac12db2502fa8c9[m
+Author: bin <bin@bins-Mac-mini.local>
+Date:   Wed Feb 19 23:40:45 2025 +0700
+
+    Initial commit from Create Next App

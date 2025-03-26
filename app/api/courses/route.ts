@@ -20,17 +20,15 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json(); 
-
+    const body = await req.json();
     console.log("Received data in API:", body);
 
-    const { name, description, tutorId } = body; 
+    const { name, description, tutorId, studentIds } = body;
 
-    if (!tutorId) { 
-      return NextResponse.json({ error: "Need tutor ID" }, { status: 400 });
+    if (!tutorId || !Array.isArray(studentIds)) {
+      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    // Kiểm tra tutor có tồn tại không
     const existTutor = await prisma.user.findUnique({
       where: { id: tutorId },
     });
@@ -39,9 +37,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Tutor doesn't exist" }, { status: 404 });
     }
 
-    // Tạo khóa học
     const newCourse = await prisma.course.create({
-      data: { name, description, tutorId },
+      data: {
+        name,
+        description,
+        tutorId,
+        students: {
+          create: studentIds.map((studentId: string) => ({
+            student: { connect: { id: studentId } },
+          })),
+        },
+      },
     });
 
     return NextResponse.json(newCourse, { status: 201 });
