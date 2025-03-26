@@ -2,7 +2,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+// import Image from "next/image";
 
 // Định nghĩa kiểu dữ liệu
 interface Tutor {
@@ -14,7 +14,7 @@ interface Student {
   id: string;
   fullName: string;
   email: string;
-  avatarUrl: string;
+  // avatarUrl: string;
 }
 
 export default function CreateCourse() {
@@ -86,7 +86,7 @@ export default function CreateCourse() {
           <thead>
             <tr>
               <th>Full Name</th>
-              <th>Avatar</th>
+              {/* <th>Avatar</th> */}
               <th>Email</th>
               <th>Chọn</th>
             </tr>
@@ -95,7 +95,7 @@ export default function CreateCourse() {
             {students.map((student) => (
               <tr key={student.id}>
                 <td>{student.fullName}</td>
-                <td>
+                {/* <td>
                   <Image 
                     src={student.avatarUrl} 
                     alt={student.fullName} 
@@ -103,7 +103,7 @@ export default function CreateCourse() {
                     height={50} 
                     className="rounded-full"
                   />
-                </td>
+                </td> */}
                 <td>{student.email}</td>
                 <td>
                   <input
