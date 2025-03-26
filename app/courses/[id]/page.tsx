@@ -8,7 +8,9 @@ import Image from "next/image";
 
 
 interface Student {
-  student: { id: string; fullName: string; email: string; avatarUrl: string; };
+  student: { id: string; fullName: string; email: string; 
+    // avatarUrl: string; 
+    };
 }
 
 interface Schedule {
@@ -95,7 +97,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
         <thead>
           <tr>
             <th>Full Name</th>
-            <th>Avatar</th>
+            {/* <th>Avatar</th> */}
             <th>Email</th>
           </tr>
         </thead>
@@ -104,14 +106,14 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
           {course.students.map(({ student }) => (
             <tr key={student.id}>
               <td>{student.fullName}</td>
-              <td>
+              {/* <td>
                 <Image
                   src={student.avatarUrl}
                   alt={student.fullName}
                   width={50}
                   height={50}
                   className="rounded-full"
-                /></td>
+                /></td> */}
               <td>{student.email}</td>
 
             </tr>
