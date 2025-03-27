@@ -39,6 +39,7 @@ interface Student {
   address: string | null;
   avatarUrl?: string | null;
   isSelected?: boolean;
+  role?: string;
 }
 
 export default function StudentsTable() {
@@ -52,10 +53,12 @@ export default function StudentsTable() {
   useEffect(() => {
     async function fetchStudents() {
       try {
-        const response = await fetch("/api/students");
+        const response = await fetch("/api/users");
         if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
         const data = await response.json();
-        setStudents(data.map((student) => ({ ...student, isSelected: false })));
+        // Filter only students
+        const studentUsers = data.users.filter(user => user.role === "STUDENT");
+        setStudents(studentUsers.map(student => ({ ...student, isSelected: false })));
       } catch (error) {
         toast.error("Failed to fetch students");
       } finally {
@@ -72,19 +75,64 @@ export default function StudentsTable() {
       student.phoneNumber?.includes(searchTerm)
   );
 
-  const handleDelete = async (id: string) => {
+  const handleSingleDelete = async (id: string) => {
     startTransition(async () => {
       try {
-        const response = await fetch(`/api/students/${id}`, {
+        const response = await fetch(`/api/users/${id}`, {
           method: "DELETE",
         });
-        if (!response.ok) throw new Error("Failed to delete student");
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || "Failed to delete student");
+        }
+
+        // Remove the deleted student from the list
         setStudents(students.filter((student) => student.id !== id));
+        
         toast.success("Student deleted successfully");
-      } catch {
-        toast.error("Failed to delete student");
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Failed to delete student");
       }
     });
+  };
+
+  const handleBulkDelete = async () => {
+    const selectedIds = selectedStudents.map((student) => student.id);
+    
+    // Confirm before bulk deletion
+    const confirmed = window.confirm(`Are you sure you want to delete ${selectedIds.length} students?`);
+    
+    if (confirmed) {
+      startTransition(async () => {
+        try {
+          const response = await fetch("/api/users/bulk-delete", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ userIds: selectedIds })
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.message || "Failed to delete students");
+          }
+
+          const result = await response.json();
+
+          // Remove deleted students from the list
+          setStudents(students.filter(student => !student.isSelected));
+          
+          // Reset selection
+          setIsAllSelected(false);
+          
+          toast.success(`${result.deletedCount} students deleted successfully`);
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : "Bulk deletion failed");
+        }
+      });
+    }
   };
 
   const handleView = (id: string) => {
@@ -133,13 +181,14 @@ export default function StudentsTable() {
           <Button
             variant="destructive"
             size="sm"
-            onClick={() => {
-              // Bulk delete functionality
-              const selectedIds = selectedStudents.map((student) => student.id);
-              selectedIds.forEach(handleDelete);
-            }}
+            disabled={isPending}
+            onClick={handleBulkDelete}
           >
-            Xóa các sinh viên đã chọn
+            {isPending ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              "Xóa các sinh viên đã chọn"
+            )}
           </Button>
         </div>
       )}
@@ -185,17 +234,17 @@ export default function StudentsTable() {
                     {student.avatarUrl ? (
                       <Image
                         src={student.avatarUrl}
-                        alt={student.fullName}
-                        width={100} // Đặt kích thước cố định để tránh lỗi layout
-                        height={100}
+                        alt={student.fullName || "Student Avatar"}
+                        width={50}
+                        height={50}
                         className="object-cover rounded-md"
                       />
                     ) : (
                       <Image
                         src="/default-avatar.png"
                         alt="Default Avatar"
-                        width={48}
-                        height={48}
+                        width={50}
+                        height={50}
                         className="object-cover rounded-md"
                       />
                     )}
@@ -239,7 +288,7 @@ export default function StudentsTable() {
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         className="text-destructive"
-                        onClick={() => handleDelete(student.id)}
+                        onClick={() => handleSingleDelete(student.id)}
                         disabled={isPending}
                       >
                         <Trash className="mr-2 h-4 w-4" />

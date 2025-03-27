@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/prisma"; // Đảm bảo đã import Prisma Client
+import prisma from "@/lib/prisma"; 
 
 export async function GET() {
   try {
