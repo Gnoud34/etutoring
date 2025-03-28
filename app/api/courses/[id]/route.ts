@@ -63,19 +63,48 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
 
 
 //update course info
-export async function PUT(req: Request, { params }: { params: { id: string } }) {
+
+
+export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const body = await req.json();
+    const { id } = params;
+
+    if (!id) {
+      return NextResponse.json({ error: "Missing course ID" }, { status: 400 });
+    }
+
+    const { name, description, tutorId, studentIds } = await req.json();
+
     const updatedCourse = await prisma.course.update({
-      where: { id: params.id },
-      data: { name: body.name, description: body.description, tutorId: body.tutorId },
+      where: { id },
+      data: {
+        name,
+        description,
+        tutor: tutorId ? { connect: { id: tutorId } } : { disconnect: true },
+        students: {
+          deleteMany: {}, // Xóa tất cả các học sinh hiện tại
+          create: studentIds.map((studentId: string) => ({
+            student: {
+              connect: { id: studentId }
+            }
+          }))
+        },
+      },
+      include: {
+        tutor: true,
+        students: {
+          include: { student: true }
+        }
+      }
     });
+
     return NextResponse.json(updatedCourse);
   } catch (error) {
-    console.error('Database error:', error);
-    return NextResponse.json({ error: "Error while update course" }, { status: 500 });
+    console.error("Error updating course:", error);
+    return NextResponse.json({ error: "Error updating course" }, { status: 500 });
   }
 }
+
 // delete course
 
 export async function DELETE(req: Request, { params }: { params: { id: string } }) {
