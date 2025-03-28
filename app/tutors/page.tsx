@@ -17,9 +17,11 @@ export default function TutorPage() {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
 
+
     useEffect(() => {
         async function fetchTutors() {
             try {
+
                 const response = await fetch('/api/tutors');
                 if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
                 const data = await response.json();
@@ -33,10 +35,14 @@ export default function TutorPage() {
         fetchTutors();
     }, []);
 
+
     if (loading) return <div>Loading tutors...</div>;
     if (error) return <div className="text-red-500">Error: {error}</div>;
 
+
+
     return (
+
         <div className="container mx-auto p-4">
             <h1 className="text-2xl font-bold mb-4">Tutors</h1>
             <TutorsTable tutors={tutors} />

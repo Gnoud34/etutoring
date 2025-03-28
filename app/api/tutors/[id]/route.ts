@@ -20,6 +20,8 @@ export async function GET (req: NextRequest, {params} : {params: {id: string }})
                 address: true,
                 dateOfBirth: true,
                 phoneNumber: true,
+                email: true,
+                avatarUrl: true,
             },
         });
 
