@@ -48,11 +48,10 @@ model Course {
 }
 
 model CourseStudent {
-  student    User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  studentId  String   @map("student_id")
-  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  courseId   String   @map("course_id")
-  enrolledAt DateTime @default(now()) @map("enrolled_at")
+  student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentId String
+  course    Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId  String
 
   @@unique([studentId, courseId])
   @@map("course_students")

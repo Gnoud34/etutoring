@@ -27,7 +27,7 @@ export default function EditCoursePage() {
   const router = useRouter();
   const [course, setCourse] = useState<Course | null>(null);
   const [tutors, setTutors] = useState<Tutor[]>([]);
-  const [students, setStudents] = useState<Student[]>([]);
+  const [allStudents, setAllStudents] = useState<Student[]>([]);
   const [selectedTutor, setSelectedTutor] = useState<string | undefined>(undefined);
   const [selectedStudents, setSelectedStudents] = useState<string[]>([]);
 
@@ -48,7 +48,7 @@ export default function EditCoursePage() {
 
         setCourse(courseData);
         setTutors(tutorsData);
-        setStudents(studentsData);
+        setAllStudents(studentsData);
         setSelectedTutor(courseData.tutorId);
         setSelectedStudents(courseData.students.map((s: Student) => s.id));
       } catch (error) {
@@ -64,13 +64,40 @@ export default function EditCoursePage() {
       const res = await fetch(`/api/courses/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tutorId: selectedTutor, studentIds: selectedStudents })
+        body: JSON.stringify({ name: course?.name, description: course?.description, tutorId: selectedTutor, studentIds: selectedStudents })
       });
       if (!res.ok) throw new Error('Update failed');
       router.push(`/courses/${id}`);
     } catch (error) {
       console.error('Error updating course:', error);
     }
+  };
+
+  const handleDeleteCourse = async () => {
+    try {
+      const confirmDelete = window.confirm('Are you sure you want to delete this course?');
+      if (!confirmDelete) return;
+
+      const res = await fetch(`/api/courses/${id}`, {
+        method: 'DELETE',
+      });
+
+      if (res.ok) {
+        router.push('/courses');
+      } else {
+        console.error('Error deleting course:', await res.json());
+      }
+    } catch (error) {
+      console.error('Error deleting course:', error);
+    }
+  };
+
+  // Lọc học sinh không có trong lớp
+  const availableStudents = allStudents.filter(student => !selectedStudents.includes(student.id));
+
+  // Hàm xóa học sinh khỏi lớp
+  const handleRemoveStudent = (studentId: string) => {
+    setSelectedStudents(prev => prev.filter(id => id !== studentId));
   };
 
   if (!course) return <p>Loading course details...</p>;
@@ -84,17 +111,31 @@ export default function EditCoursePage() {
           <option key={tutor.id} value={tutor.id}>{tutor.fullName}</option>
         ))}
       </select>
-      
+
       <h2>Students in Course</h2>
       <ul>
-        {students.map(student => (
+        {course.students.map(student => (
           <li key={student.id}>
-            <input 
-              type="checkbox" 
+            {student.fullName} - {student.email}
+            <button
+              onClick={() => handleRemoveStudent(student.id)}
+              style={{ color: 'red' }}>
+              Remove
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <h2>Available Students</h2>
+      <ul>
+        {availableStudents.map(student => (
+          <li key={student.id}>
+            <input
+              type="checkbox"
               checked={selectedStudents.includes(student.id)}
               onChange={(e) => {
-                setSelectedStudents(prev => e.target.checked 
-                  ? [...prev, student.id] 
+                setSelectedStudents(prev => e.target.checked
+                  ? [...prev, student.id]
                   : prev.filter(id => id !== student.id));
               }}
             />
@@ -102,8 +143,11 @@ export default function EditCoursePage() {
           </li>
         ))}
       </ul>
-      
+
       <button onClick={handleSave}>Save Changes</button>
+      <button onClick={handleDeleteCourse} style={{ marginLeft: '10px', backgroundColor: 'red', color: 'white' }}>
+        Delete Course
+      </button>
     </div>
   );
 }

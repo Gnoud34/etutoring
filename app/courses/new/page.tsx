@@ -65,17 +65,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardHeader, CardContent, CardFooter } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@/components/ui/select";
-
-interface Tutor {
-  id: string;
-  fullName: string;
-}
-import Image from "next/image";
+// import Image from "next/image";
 
 // Định nghĩa kiểu dữ liệu
 interface Tutor {
@@ -87,7 +77,7 @@ interface Student {
   id: string;
   fullName: string;
   email: string;
-  avatarUrl: string;
+  // avatarUrl: string;
 }
 
 export default function CreateCourse() {
@@ -194,7 +184,6 @@ export default function CreateCourse() {
         <input type="text" placeholder="Course Name" value={name} onChange={(e) => setName(e.target.value)} required />
         <textarea placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} />
 
-        {/* Chọn Tutor */}
         <select value={tutorId} onChange={(e) => setTutorId(e.target.value)} required>
           <option value="">Chọn Tutor</option>
           {tutors.map((tutor) => (
@@ -204,12 +193,11 @@ export default function CreateCourse() {
           ))}
         </select>
 
-        {/* Danh sách sinh viên dưới dạng bảng */}
         <table style={{ width: "100%", marginTop: "20px", borderCollapse: "collapse" }}>
           <thead>
             <tr>
               <th>Full Name</th>
-              <th>Avatar</th>
+              {/* <th>Avatar</th> */}
               <th>Email</th>
               <th>Chọn</th>
             </tr>
@@ -218,7 +206,7 @@ export default function CreateCourse() {
             {students.map((student) => (
               <tr key={student.id}>
                 <td>{student.fullName}</td>
-                <td>
+                {/* <td>
                   <Image 
                     src={student.avatarUrl} 
                     alt={student.fullName} 
@@ -226,7 +214,7 @@ export default function CreateCourse() {
                     height={50} 
                     className="rounded-full"
                   />
-                </td>
+                </td> */}
                 <td>{student.email}</td>
                 <td>
                   <input
