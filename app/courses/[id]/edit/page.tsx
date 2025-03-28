@@ -19,7 +19,7 @@ interface Course {
   name: string;
   description?: string;
   tutorId?: string;
-  students: Student[];
+  students: { student: Student }[];
 }
 
 export default function EditCoursePage() {
@@ -30,6 +30,8 @@ export default function EditCoursePage() {
   const [allStudents, setAllStudents] = useState<Student[]>([]);
   const [selectedTutor, setSelectedTutor] = useState<string | undefined>(undefined);
   const [selectedStudents, setSelectedStudents] = useState<string[]>([]);
+  const [newName, setNewName] = useState(course?.name || '');
+  const [newDescription, setNewDescription] = useState(course?.description || '');
 
   useEffect(() => {
     async function fetchData() {
@@ -50,7 +52,9 @@ export default function EditCoursePage() {
         setTutors(tutorsData);
         setAllStudents(studentsData);
         setSelectedTutor(courseData.tutorId);
-        setSelectedStudents(courseData.students.map((s: Student) => s.id));
+        setSelectedStudents(courseData.students.map((s: { student: Student }) => s.student.id));
+        setNewName(courseData.name);
+        setNewDescription(courseData.description || '');
       } catch (error) {
         console.error('Error loading data:', error);
       }
@@ -64,7 +68,7 @@ export default function EditCoursePage() {
       const res = await fetch(`/api/courses/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: course?.name, description: course?.description, tutorId: selectedTutor, studentIds: selectedStudents })
+        body: JSON.stringify({ name: newName, description: newDescription, tutorId: selectedTutor, studentIds: selectedStudents })
       });
       if (!res.ok) throw new Error('Update failed');
       router.push(`/courses/${id}`);
@@ -92,10 +96,8 @@ export default function EditCoursePage() {
     }
   };
 
-  // Lọc học sinh không có trong lớp
   const availableStudents = allStudents.filter(student => !selectedStudents.includes(student.id));
 
-  // Hàm xóa học sinh khỏi lớp
   const handleRemoveStudent = (studentId: string) => {
     setSelectedStudents(prev => prev.filter(id => id !== studentId));
   };
@@ -105,6 +107,21 @@ export default function EditCoursePage() {
   return (
     <div>
       <h1>Edit Course: {course.name}</h1>
+      <label>Course Name:</label>
+      <input
+        type="text"
+        value={newName}
+        onChange={(e) => setNewName(e.target.value)}
+        placeholder="Enter new course name"
+      />
+      <br />
+      <label>Course Description:</label>
+      <textarea
+        value={newDescription}
+        onChange={(e) => setNewDescription(e.target.value)}
+        placeholder="Enter new course description"
+      />
+      <br />
       <label>Tutor:</label>
       <select value={selectedTutor} onChange={(e) => setSelectedTutor(e.target.value)}>
         {tutors.map(tutor => (
@@ -114,12 +131,12 @@ export default function EditCoursePage() {
 
       <h2>Students in Course</h2>
       <ul>
-        {course.students.map(student => (
-          <li key={student.id}>
-            {student.fullName} - {student.email}
+        {course.students.map(cs => (
+          <li key={cs.student.id}>
+            {cs.student.fullName} - {cs.student.email}
             <button
-              onClick={() => handleRemoveStudent(student.id)}
-              style={{ color: 'red' }}>
+              onClick={() => handleRemoveStudent(cs.student.id)}
+              style={{ marginLeft: '10px', backgroundColor: 'red', color: 'white' }}>
               Remove
             </button>
           </li>

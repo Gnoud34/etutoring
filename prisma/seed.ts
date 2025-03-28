@@ -14,7 +14,7 @@ async function main() {
     data: {
       username: "tutor1",
       fullName: "Tran Long",
-      email: "tutor1@example.com",
+      email: "tutor1@gmail.com",
       role: "TUTOR",
       gender: "Male",
       dateOfBirth: new Date("1980-05-15"),
@@ -28,7 +28,7 @@ async function main() {
     data: {
       username: "tutor2",
       fullName: "Tran Binh",
-      email: "tutor2@example.com",
+      email: "tutor2@gmail.com",
       role: "TUTOR",
       gender: "Female",
       dateOfBirth: new Date("1985-08-20"),
@@ -42,7 +42,7 @@ async function main() {
     data: {
       username: "tutor3",
       fullName: "Nguyen Mai",
-      email: "tutor3@example.com",
+      email: "tutor3@gmail.com",
       role: "TUTOR",
       gender: "Male",
       dateOfBirth: new Date("1978-04-11"),
@@ -56,7 +56,7 @@ async function main() {
     data: {
       username: "tutor4",
       fullName: "Le Thi Mai",
-      email: "tutor4@example.com",
+      email: "tutor4@gmail.com",
       role: "TUTOR",
       gender: "Female",
       dateOfBirth: new Date("1990-02-17"),
@@ -70,7 +70,7 @@ async function main() {
     data: {
       username: "tutor5",
       fullName: "Hoang Nam",
-      email: "tutor5@example.com",
+      email: "tutor5@gmail.com",
       role: "TUTOR",
       gender: "Male",
       dateOfBirth: new Date("1982-11-25"),
@@ -86,7 +86,7 @@ async function main() {
     data: {
       username: "student1",
       fullName: "Duong Nguyen",
-      email: "student1@example.com",
+      email: "student1@gmail.com",
       role: "STUDENT",
       gender: "Male",
       dateOfBirth: new Date("2002-09-25"),
@@ -100,7 +100,7 @@ async function main() {
     data: {
       username: "student2",
       fullName: "Tien Nguyen",
-      email: "student2@example.com",
+      email: "student2@gmail.com",
       role: "STUDENT",
       gender: "Male",
       dateOfBirth: new Date("2003-07-15"),
@@ -114,7 +114,7 @@ async function main() {
     data: {
       username: "student3",
       fullName: "Duc Vu",
-      email: "student3@example.com",
+      email: "student3@gmail.com",
       role: "STUDENT",
       gender: "Female",
       dateOfBirth: new Date("2003-12-05"),
@@ -127,7 +127,7 @@ async function main() {
     data: {
       username: "student4",
       fullName: "Minh Tuan",
-      email: "student4@example.com",
+      email: "student4@gmail.com",
       role: "STUDENT",
       gender: "Male",
       dateOfBirth: new Date("2001-10-18"),
@@ -141,7 +141,7 @@ async function main() {
     data: {
       username: "student5",
       fullName: "Mai Lan",
-      email: "student5@example.com",
+      email: "student5@gmail.com",
       role: "STUDENT",
       gender: "Female",
       dateOfBirth: new Date("2000-05-10"),
@@ -155,7 +155,7 @@ async function main() {
     data: {
       username: "student6",
       fullName: "Thi Mai",
-      email: "student6@example.com",
+      email: "student6@gmail.com",
       role: "STUDENT",
       gender: "Female",
       dateOfBirth: new Date("2002-03-12"),
@@ -169,7 +169,7 @@ async function main() {
     data: {
       username: "student7",
       fullName: "Ngoc Lan",
-      email: "student7@example.com",
+      email: "student7@gmail.com",
       role: "STUDENT",
       gender: "Female",
       dateOfBirth: new Date("2002-12-20"),
@@ -183,7 +183,7 @@ async function main() {
     data: {
       username: "student8",
       fullName: "Thanh Son",
-      email: "student8@example.com",
+      email: "student8@gmail.com",
       role: "STUDENT",
       gender: "Male",
       dateOfBirth: new Date("2001-11-05"),
@@ -197,7 +197,7 @@ async function main() {
     data: {
       username: "student9",
       fullName: "Trang Bich",
-      email: "student9@example.com",
+      email: "student9@gmail.com",
       role: "STUDENT",
       gender: "Female",
       dateOfBirth: new Date("2003-04-22"),
@@ -211,7 +211,7 @@ async function main() {
     data: {
       username: "student10",
       fullName: "Linh Hoa",
-      email: "student10@example.com",
+      email: "student10@gmail.com",
       role: "STUDENT",
       gender: "Female",
       dateOfBirth: new Date("2000-07-14"),
