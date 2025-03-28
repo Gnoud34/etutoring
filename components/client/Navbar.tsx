@@ -46,11 +46,11 @@ const navItems = [
       label: "Tutors",
       icon: UserCheck, // Icon người có dấu check, biểu thị giáo viên
     },
-    {
-      href: "/classes",
-      label: "Classes",
-      icon: GraduationCap, // Icon nón tốt nghiệp, phù hợp với lớp học
-    },
+    // {
+    //   href: "/classes",
+    //   label: "Classes",
+    //   icon: GraduationCap, // Icon nón tốt nghiệp, phù hợp với lớp học
+    // },
     {
       href: "/courses",
       label: "Courses",

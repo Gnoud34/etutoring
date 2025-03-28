@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
@@ -19,7 +19,7 @@ async function main() {
       dateOfBirth: new Date("1980-05-15"),
       phoneNumber: "34567788",
       address: "123 Ngo Quyen Lane",
-      avatarUrl: "app/public/faceSample.png",
+      avatarUrl: "/faceSample.png",
     },
   });
 
@@ -33,54 +33,52 @@ async function main() {
       dateOfBirth: new Date("1985-08-20"),
       phoneNumber: "01234567",
       address: "789 Duong Dinh Nghe Street",
-      avatarUrl: "app/public/faceSample.png",
+      avatarUrl: "/faceSample.png",
     },
   });
 
   // Tạo Students
+  const student1 = await prisma.user.create({
+    data: {
+      username: "student1",
+      fullName: "Duong Nguyen",
+      email: "student1@example.com",
+      role: "STUDENT",
+      gender: "Male",
+      dateOfBirth: new Date("2002-09-25"),
+      phoneNumber: "12345678",
+      address: "456 Lang Road",
+      avatarUrl: "/faceSample.png", // Sửa lại đường dẫn
+    },
+  });
 
-const student1 = await prisma.user.create({
-  data: {
-    username: "student1",
-    fullName: "Duong Nguyen",
-    email: "student1@example.com",
-    role: "STUDENT",
-    gender: "Male",
-    dateOfBirth: new Date("2002-09-25"),
-    phoneNumber: "12345678",
-    address: "456 Lang Road",
-    avatarUrl: "app\public\faceSample.png",
-  },
-});
+  const student2 = await prisma.user.create({
+    data: {
+      username: "student2",
+      fullName: "Tien Nguyen",
+      email: "student2@example.com",
+      role: "STUDENT",
+      gender: "Male",
+      dateOfBirth: new Date("2003-07-15"),
+      phoneNumber: "3452012",
+      address: "321 Hao Nam Street",
+      avatarUrl: "/faceSample.png", // Sửa lại đường dẫn
+    },
+  });
 
-const student2 = await prisma.user.create({
-  data: {
-    username: "student2",
-    fullName: "Tien Nguyen",
-    email: "student2@example.com",
-    role: "STUDENT",
-    gender: "Male",
-    dateOfBirth: new Date("2003-07-15"),
-    phoneNumber: "3452012",
-    address: "321 Hao Nam Street",
-    avatarUrl: "app\public\faceSample.png",
-  },
-});
-
-const student3 = await prisma.user.create({
-  data: {
-    username: "student3",
-    fullName: "Duc Vu",
-    email: "student3@example.com",
-    role: "STUDENT",
-    gender: "Female",
-    dateOfBirth: new Date("2003-12-05"),
-    phoneNumber: "4567823",
-    address: "567 Vu Tu",
-    avatarUrl: "app\public\faceSample.png",
-  },
-});
-
+  const student3 = await prisma.user.create({
+    data: {
+      username: "student3",
+      fullName: "Duc Vu",
+      email: "student3@example.com",
+      role: "STUDENT",
+      gender: "Female",
+      dateOfBirth: new Date("2003-12-05"),
+      phoneNumber: "4567823",
+      address: "567 Vu Tu",
+      avatarUrl: "/faceSample.png", // Sửa lại đường dẫn
+    },
+  });
 
   // Tạo Courses
   const course1 = await prisma.course.create({
@@ -100,16 +98,26 @@ const student3 = await prisma.user.create({
   });
 
   // Đăng ký sinh viên vào khóa học
-  const enrollments = [
-    { studentId: student1?.id, courseId: course1.id },
-    { studentId: student2?.id, courseId: course1.id },
-    { studentId: student3?.id, courseId: course2.id },
-  ].map((enrollment) => ({
-    ...enrollment,
-    enrolledAt: new Date(),
-  }));
+  await prisma.courseStudent.create({
+    data: {
+      studentId: student1.id,
+      courseId: course1.id,
+    },
+  });
 
-  await prisma.courseStudent.createMany({ data: enrollments });
+  await prisma.courseStudent.create({
+    data: {
+      studentId: student2.id,
+      courseId: course1.id,
+    },
+  });
+
+  await prisma.courseStudent.create({
+    data: {
+      studentId: student3.id,
+      courseId: course2.id,
+    },
+  });
 
   console.log("Seeding completed!");
 }
