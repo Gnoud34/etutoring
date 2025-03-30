@@ -1,11 +1,15 @@
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 async function main() {
   // Xóa dữ liệu cũ
-  await prisma.course.deleteMany();
   await prisma.user.deleteMany();
+  await prisma.course.deleteMany();
+
+  // Tạo hashed password
+  const hashedPassword = await bcrypt.hash("Hanoi@2016", 10);
 
   // Tạo Tutors
   const tutor1 = await prisma.user.create({
@@ -13,6 +17,7 @@ async function main() {
       username: "tutor1",
       fullName: "Tran Long",
       email: "tutor1@example.com",
+      password: hashedPassword,
       role: "TUTOR",
       gender: "Male",
       dateOfBirth: new Date("1980-05-15"),
@@ -27,6 +32,7 @@ async function main() {
       username: "tutor2",
       fullName: "Tran Binh",
       email: "tutor2@example.com",
+      password: hashedPassword,
       role: "TUTOR",
       gender: "Female",
       dateOfBirth: new Date("1985-08-20"),
@@ -41,6 +47,7 @@ async function main() {
       username: "tutor3",
       fullName: "Le Chan",
       email: "tutor3@example.com",
+      password: hashedPassword,
       role: "TUTOR",
       gender: "Female",
       dateOfBirth: new Date("1975-07-20"),
@@ -56,6 +63,7 @@ async function main() {
       username: "student1",
       fullName: "Duong Nguyen",
       email: "student1@example.com",
+      password: hashedPassword,
       role: "STUDENT",
       gender: "Male",
       dateOfBirth: new Date("2002-09-25"),
@@ -70,6 +78,7 @@ async function main() {
       username: "student2",
       fullName: "Tien Nguyen",
       email: "student2@example.com",
+      password: hashedPassword,
       role: "STUDENT",
       gender: "Male",
       dateOfBirth: new Date("2003-07-15"),
@@ -84,6 +93,7 @@ async function main() {
       username: "student3",
       fullName: "Duc Vu",
       email: "student3@example.com",
+      password: hashedPassword,
       role: "STUDENT",
       gender: "Female",
       dateOfBirth: new Date("2003-12-05"),
@@ -98,6 +108,7 @@ async function main() {
       username: "student4",
       fullName: "Le Minh",
       email: "student4@example.com",
+      password: hashedPassword,
       role: "STUDENT",
       gender: "Female",
       dateOfBirth: new Date("1999-09-25"),
@@ -112,6 +123,7 @@ async function main() {
       username: "student5",
       fullName: "Hoang Nam",
       email: "student5@example.com",
+      password: hashedPassword,
       role: "STUDENT",
       gender: "Male",
       dateOfBirth: new Date("2003-11-30"),
@@ -126,6 +138,7 @@ async function main() {
       username: "student6",
       fullName: "Dang Khoa",
       email: "student6@example.com",
+      password: hashedPassword,
       role: "STUDENT",
       gender: "Male",
       dateOfBirth: new Date("2001-04-10"),
@@ -140,6 +153,7 @@ async function main() {
       username: "student7",
       fullName: "Vo Hoa",
       email: "student7@example.com",
+      password: hashedPassword,
       role: "STUDENT",
       gender: "Female",
       dateOfBirth: new Date("2000-07-05"),
@@ -154,6 +168,7 @@ async function main() {
       username: "student8",
       fullName: "Bui Hieu",
       email: "student8@example.com",
+      password: hashedPassword,
       role: "STUDENT",
       gender: "Male",
       dateOfBirth: new Date("1998-12-20"),

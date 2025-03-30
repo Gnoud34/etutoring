@@ -2,7 +2,7 @@
 
 import { useTheme } from "next-themes";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
   Calendar,
@@ -57,11 +57,6 @@ const navItems = [
     label: "Tutors",
     icon: UserCheck,
   },
-  // {
-  //   href: "/classes",
-  //   label: "Classes",
-  //   icon: GraduationCap, // Icon nón tốt nghiệp, phù hợp với lớp học
-  // },
   {
     href: "/courses",
     label: "Courses",
@@ -92,6 +87,22 @@ const navItems = [
 export default function Navbar() {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      const res = await fetch("/api/auth/logout", {
+        method: "POST",
+      });
+      if (res.ok) {
+        router.push("/login");
+      } else {
+        console.error("Logout failed");
+      }
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -168,7 +179,7 @@ export default function Navbar() {
             <DropdownMenuContent align="end">
               <DropdownMenuItem>Profiles</DropdownMenuItem>
               <DropdownMenuItem>Settings</DropdownMenuItem>
-              <DropdownMenuItem className="text-destructive">
+              <DropdownMenuItem className="text-destructive" onClick={handleLogout}>
                 Logout
               </DropdownMenuItem>
             </DropdownMenuContent>
