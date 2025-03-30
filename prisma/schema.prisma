@@ -13,23 +13,62 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// model User {
+//   id          String    @id @default(uuid())
+//   username    String?   @unique
+//   gender      String?
+//   dateOfBirth DateTime?
+//   phoneNumber String?
+//   address     String?
+//   fullName    String
+//   email       String    @unique
+//   role        String
+//   avatarUrl   String?
+//   createdAt   DateTime  @default(now())
+
+//   tutoredCourses Course[] @relation("CourseTutor")
+
+//   enrolledCourses Course[] @relation("Enrollments")
+
+//   messagesSent      Message[]    @relation("MessageSender")
+//   messagesReceived  Message[]    @relation("MessageReceiver")
+//   submissions       Submission[]
+//   attendanceRecords Attendance[]
+// }
+
+// model Course {
+//   id          String   @id @default(uuid())
+//   name        String
+//   description String?
+//   createdAt   DateTime @default(now())
+
+//   tutor   User?   @relation("CourseTutor", fields: [tutorId], references: [id], onDelete: SetNull)
+//   tutorId String?
+
+//   students User[] @relation("Enrollments")
+
+//   schedules Schedule[]
+//   homeworks Homework[]
+// }
+
 model User {
   id          String    @id @default(uuid())
   username    String?   @unique
+  fullName    String
+  email       String    @unique
+  role        String
   gender      String?
   dateOfBirth DateTime?
   phoneNumber String?
   address     String?
-  fullName    String
-  email       String    @unique
-  role        String
   avatarUrl   String?
   createdAt   DateTime  @default(now())
 
-  courses           Course[]        @relation("CourseTutor")
-  enrollments       CourseStudent[]
-  messagesSent      Message[]       @relation("MessageSender")
-  messagesReceived  Message[]       @relation("MessageReceiver")
+  tutoredCourses  Course[]     @relation("CourseTutor")
+  enrolledCourses Course[]     @relation("Enrollments")
+  
+  messagesSent      Message[]    @relation("MessageSender")
+  messagesReceived  Message[]    @relation("MessageReceiver")
   submissions       Submission[]
   attendanceRecords Attendance[]
 }
@@ -38,24 +77,25 @@ model Course {
   id          String   @id @default(uuid())
   name        String
   description String?
-  tutor       User?    @relation("CourseTutor", fields: [tutorId], references: [id], onDelete: SetNull)
-  tutorId     String?
   createdAt   DateTime @default(now())
 
-  students  CourseStudent[]
+  tutor   User?   @relation("CourseTutor", fields: [tutorId], references: [id], onDelete: SetNull)
+  tutorId String?
+
+  students User[] @relation("Enrollments")
+
   schedules Schedule[]
   homeworks Homework[]
 }
 
-model CourseStudent {
-  student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  studentId String
-  course    Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  courseId  String
+// model CourseStudent {
+//   student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+//   studentId String
+//   course    Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+//   courseId  String
 
-  @@unique([studentId, courseId])
-  @@map("course_students")
-}
+//   @@unique([studentId, courseId])
+// }
 
 model Schedule {
   id                String       @id @default(uuid())
