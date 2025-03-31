@@ -47,9 +47,10 @@ export async function GET() {
       select: {
         id: true,
         username: true,
+        fullName: true,
         email: true,
         role: true,
-        createdAt: true,
+        avatarUrl: true,
       },
     });
 

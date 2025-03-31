@@ -1,5 +1,4 @@
-'use client' // Đánh dấu đây là Client Component
-
+'use client' 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation'; 
 import { cn } from "@/lib/utils"; 
@@ -10,7 +9,6 @@ import { Label } from "@/components/ui/label";
 type LoginFormProps = React.ComponentPropsWithoutRef<"form">
 
 export function LoginForm({ className, ...props }: LoginFormProps) {
-  // State cho input và thông báo lỗi
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -18,14 +16,12 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
 
   const router = useRouter(); 
 
-  // Hàm xử lý khi submit form
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); 
     setError(''); 
     setIsLoading(true); 
 
     try {
-      // Gọi API login đã tạo
       const response = await fetch('/api/auth/login', { 
         method: 'POST',
         headers: {
@@ -34,9 +30,7 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
         body: JSON.stringify({ identifier, password }),
       });
 
-      // Kiểm tra response từ API
       if (response.ok) {
-        // Đăng nhập thành công
         console.log('Login successful');
         router.push('/'); 
         router.refresh(); 
