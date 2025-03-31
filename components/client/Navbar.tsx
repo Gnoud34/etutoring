@@ -49,7 +49,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const router = useRouter();
-  const [user, setUser] = useState<{ fullName: string; avatarUrl?: string } | null>(null);
+  const [user, setUser] = useState<{ fullName: string; avatarUrl?: string ; role: string} | null>(null);
 
   useEffect(() => {
     async function fetchUser() {
@@ -142,7 +142,7 @@ export default function Navbar() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem>{user.fullName}</DropdownMenuItem>
+                <DropdownMenuItem>{user.fullName} ({user.role})</DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/profile">Profile</Link>
                 </DropdownMenuItem>
