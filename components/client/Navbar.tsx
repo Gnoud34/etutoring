@@ -7,12 +7,15 @@ import { useEffect, useState } from "react";
 import {
   BookOpen,
   Calendar,
-  FileCheck,
   FileText,
   LayoutDashboard,
+  Loader2,
+  LogOut,
   MessageSquare,
   Moon,
+  Settings,
   Sun,
+  User as UserIcon,
   UserCheck,
   Users,
 } from "lucide-react";
@@ -29,10 +32,14 @@ import Image from "next/image";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const navItems = [
   { href: "/", label: "Home", icon: LayoutDashboard },
@@ -44,37 +51,100 @@ const navItems = [
   { href: "/messages", label: "Messages", icon: MessageSquare },
 ];
 
+type User = {
+  id?: string;
+  username?: string;
+  email: string;
+  role: string;
+  avatarUrl?: string;
+  fullName?: string;
+};
+
+const getInitials = (name?: string) => {
+  return (
+    name
+      ?.split(" ")
+      .map((n) => n[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "??"
+  );
+};
+
 export default function Navbar() {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const router = useRouter();
-  const [user, setUser] = useState<{ fullName: string; avatarUrl?: string ; role: string} | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoadingUser, setIsLoadingUser] = useState(true);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
     async function fetchUser() {
+      setIsLoadingUser(true);
       try {
         const res = await fetch("/api/auth/me");
         if (res.ok) {
           const data = await res.json();
-          setUser(data.user);
+          const userData = data.user || data;
+
+          if (userData && typeof userData === "object" && userData.email) {
+            setUser({
+              ...userData,
+              avatarUrl:
+                userData.avatarUrl ||
+                `https://avatar.vercel.sh/${
+                  userData.username || userData.email
+                }?size=40`,
+              fullName: userData.fullName || userData.username || "User",
+            });
+          } else {
+            console.error("Invalid user data structure received:", data);
+            setUser(null);
+          }
+        } else if (res.status === 401) {
+          setUser(null);
+        } else {
+          console.error("Failed to fetch user:", res.status, res.statusText);
+          setUser(null);
         }
       } catch (error) {
-        console.error("Failed to fetch user", error);
+        console.error("Network error fetching user", error);
+        setUser(null);
+      } finally {
+        setIsLoadingUser(false);
       }
     }
     fetchUser();
   }, []);
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    setUser(null);
-    router.push("/login");
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (response.ok) {
+        setUser(null);
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        router.push("/login");
+        router.refresh();
+      } else {
+        // Xử lý lỗi từ server
+        console.error("Logout failed:", await response.text());
+        alert("Đăng xuất thất bại. Vui lòng thử lại.");
+      }
+    } catch (error) {
+      console.error("Logout request error:", error);
+      alert("Lỗi kết nối khi đăng xuất.");
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-[1200px] items-center px-4">
-        <Link href="/" className="mr-6">
+        <Link href="/" className="mr-6 flex-shrink-0">
           <div className="relative h-8 w-20">
             <Image
               src="/logo.png"
@@ -93,7 +163,7 @@ export default function Navbar() {
           </div>
         </Link>
 
-        <div className="flex-1 flex justify-center">
+        <div className="flex-1 flex justify-center lg:justify-start">
           <NavigationMenu className="hidden lg:flex">
             <NavigationMenuList>
               {navItems.map((item) => (
@@ -125,34 +195,67 @@ export default function Navbar() {
           >
             <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
             <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <span className="sr-only">Toggle theme</span>{" "}
           </Button>
 
-          {user ? (
+          {isLoadingUser ? (
+            <Skeleton className="h-8 w-8 rounded-full" />
+          ) : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="p-0 h-8 w-8 rounded-full">
-                  <Avatar>
+                <Button
+                  variant="ghost"
+                  className="relative h-8 w-8 rounded-full p-0"
+                >
+                  <Avatar className="h-8 w-8">
                     <AvatarImage
-                      src={user.avatarUrl || "https://github.com/shadcn.png"}
-                      alt={user.fullName}
+                      src={user.avatarUrl}
+                      alt={user.fullName || user.email}
                     />
-                    <AvatarFallback>{user.fullName?.[0] || "User"}</AvatarFallback>
+                    <AvatarFallback>
+                      {getInitials(user.fullName)}
+                    </AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem>{user.fullName} ({user.role})</DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/profile">Profile</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/settings">Settings</Link>
-                </DropdownMenuItem>
+              <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">
+                      {user.fullName} <b>({user.role.charAt(0) + user.role.slice(1).toLowerCase()})</b>
+                    </p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                      {user.email}
+                    </p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem asChild className="cursor-pointer">
+                    <Link href="/profile">
+                      <UserIcon className="mr-2 h-4 w-4" />
+                      <span>Profile</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild className="cursor-pointer">
+                    <Link href="/settings">
+                      <Settings className="mr-2 h-4 w-4" />
+                      <span>Settings</span>
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  className="text-destructive"
                   onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
                 >
-                  Logout
+                  {isLoggingOut ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <LogOut className="mr-2 h-4 w-4" />
+                  )}
+                  <span>{isLoggingOut ? "Logging out..." : "Logout"}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

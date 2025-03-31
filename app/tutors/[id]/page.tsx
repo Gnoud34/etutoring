@@ -29,14 +29,14 @@ export default function TutorDetailPage(){
                 const data = await response.json();
                 setTutor(data);
             } catch(error){
-                console.error("failed to load student info" , error );
+                console.error("failed to load tutor info" , error );
             }
         }
         fetchTutor();
     }, [id]);
 
 
-    if (!tutor) return <div>Loading student info...</div>;
+    if (!tutor) return <div>Loading tutor info...</div>;
 
     return (
         <div>
