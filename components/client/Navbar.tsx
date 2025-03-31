@@ -38,10 +38,9 @@ const navItems = [
   { href: "/", label: "Home", icon: LayoutDashboard },
   { href: "/students", label: "Students", icon: Users },
   { href: "/tutors", label: "Tutors", icon: UserCheck },
-  { href: "/courses", label: "Courses", icon: BookOpen },
-  { href: "/assignments", label: "Assignments", icon: FileText },
-  { href: "/submissions", label: "Submissions", icon: FileCheck },
   { href: "/schedules", label: "Schedules", icon: Calendar },
+  { href: "/documents", label: "Documents", icon: FileText },
+  { href: "/blogs", label: "Blogs", icon: BookOpen },
   { href: "/messages", label: "Messages", icon: MessageSquare },
 ];
 

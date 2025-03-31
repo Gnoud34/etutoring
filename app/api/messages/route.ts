@@ -1,6 +1,6 @@
 // biome-ignore lint/style/useImportType: <explanation>
 import { NextRequest, NextResponse } from "next/server";
-import prisma from "@/lib/prisma";
+import {prisma} from "@/lib/prisma";
 import { getUserFromRequest } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
