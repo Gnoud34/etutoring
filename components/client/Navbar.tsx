@@ -3,6 +3,7 @@
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   BookOpen,
   Calendar,
@@ -16,14 +17,6 @@ import {
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -42,70 +35,45 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const navItems = [
-  {
-    href: "/",
-    label: "Home",
-    icon: LayoutDashboard,
-  },
-  {
-    href: "/students",
-    label: "Students",
-    icon: Users,
-  },
-  {
-    href: "/tutors",
-    label: "Tutors",
-    icon: UserCheck,
-  },
-  {
-    href: "/courses",
-    label: "Courses",
-    icon: BookOpen,
-  },
-  {
-    href: "/assignments",
-    label: "Assignments",
-    icon: FileText,
-  },
-  {
-    href: "/submissions",
-    label: "Submissions",
-    icon: FileCheck,
-  },
-  {
-    href: "/schedules",
-    label: "Schedules",
-    icon: Calendar,
-  },
-  {
-    href: "/messages",
-    label: "Messages",
-    icon: MessageSquare,
-  },
+  { href: "/", label: "Home", icon: LayoutDashboard },
+  { href: "/students", label: "Students", icon: Users },
+  { href: "/tutors", label: "Tutors", icon: UserCheck },
+  { href: "/courses", label: "Courses", icon: BookOpen },
+  { href: "/assignments", label: "Assignments", icon: FileText },
+  { href: "/submissions", label: "Submissions", icon: FileCheck },
+  { href: "/schedules", label: "Schedules", icon: Calendar },
+  { href: "/messages", label: "Messages", icon: MessageSquare },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const router = useRouter();
+  const [user, setUser] = useState<{ fullName: string; avatarUrl?: string } | null>(null);
+
+  useEffect(() => {
+    async function fetchUser() {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (res.ok) {
+          const data = await res.json();
+          setUser(data.user);
+        }
+      } catch (error) {
+        console.error("Failed to fetch user", error);
+      }
+    }
+    fetchUser();
+  }, []);
 
   const handleLogout = async () => {
-    try {
-      const res = await fetch("/api/auth/logout", {
-        method: "POST",
-      });
-      if (res.ok) {
-        router.push("/login");
-      } else {
-        console.error("Logout failed");
-      }
-    } catch (error) {
-      console.error("Logout error:", error);
-    }
+    await fetch("/api/auth/logout", { method: "POST" });
+    setUser(null);
+    router.push("/login");
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-[1200px] items-center px-4">
         <Link href="/" className="mr-6">
           <div className="relative h-8 w-20">
@@ -129,26 +97,23 @@ export default function Navbar() {
         <div className="flex-1 flex justify-center">
           <NavigationMenu className="hidden lg:flex">
             <NavigationMenuList>
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <NavigationMenuItem key={item.href}>
-                    <Link href={item.href} legacyBehavior passHref>
-                      <NavigationMenuLink
-                        className={cn(
-                          navigationMenuTriggerStyle(),
-                          "gap-2",
-                          pathname === item.href &&
-                            "bg-secondary text-secondary-foreground"
-                        )}
-                      >
-                        <Icon className="h-4 w-4" />
-                        {item.label}
-                      </NavigationMenuLink>
-                    </Link>
-                  </NavigationMenuItem>
-                );
-              })}
+              {navItems.map((item) => (
+                <NavigationMenuItem key={item.href}>
+                  <Link href={item.href} legacyBehavior passHref>
+                    <NavigationMenuLink
+                      className={cn(
+                        navigationMenuTriggerStyle(),
+                        "gap-2",
+                        pathname === item.href &&
+                          "bg-secondary text-secondary-foreground"
+                      )}
+                    >
+                      <item.icon className="h-4 w-4" />
+                      {item.label}
+                    </NavigationMenuLink>
+                  </Link>
+                </NavigationMenuItem>
+              ))}
             </NavigationMenuList>
           </NavigationMenu>
         </div>
@@ -161,29 +126,42 @@ export default function Navbar() {
           >
             <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
             <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-            <span className="sr-only">Toggle theme</span>
           </Button>
 
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="p-0 h-8 w-8 rounded-full">
-                <Avatar>
-                  <AvatarImage
-                    src="https://github.com/shadcn.png"
-                    alt="User avatar"
-                  />
-                  <AvatarFallback>UN</AvatarFallback>
-                </Avatar>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem>Profiles</DropdownMenuItem>
-              <DropdownMenuItem>Settings</DropdownMenuItem>
-              <DropdownMenuItem className="text-destructive" onClick={handleLogout}>
-                Logout
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="p-0 h-8 w-8 rounded-full">
+                  <Avatar>
+                    <AvatarImage
+                      src={user.avatarUrl || "https://github.com/shadcn.png"}
+                      alt={user.fullName}
+                    />
+                    <AvatarFallback>{user.fullName?.[0] || "User"}</AvatarFallback>
+                  </Avatar>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem>{user.fullName}</DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/profile">Profile</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/settings">Settings</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="text-destructive"
+                  onClick={handleLogout}
+                >
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button className="bg-primary text-white" variant="outline" onClick={() => router.push("/login")}>
+              Login
+            </Button>
+          )}
         </div>
       </div>
     </header>

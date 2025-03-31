@@ -57,9 +57,9 @@ export default function StudentsTable() {
         if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
         const data = await response.json();
         // Filter only students
-        const studentUsers = data.users.filter(user => user.role === "STUDENT");
-        setStudents(studentUsers.map(student => ({ ...student, isSelected: false })));
-      } catch (error) {
+        const studentUsers = (data.users as Student[]).filter(user => user.role === "STUDENT");
+        setStudents(studentUsers.map((student: Student) => ({ ...student, isSelected: false })));
+      } catch {
         toast.error("Failed to fetch students");
       } finally {
         setIsLoading(false);
