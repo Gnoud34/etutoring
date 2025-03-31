@@ -5,6 +5,12 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 
 
+interface Student {
+    id: string;
+    fullName: string;
+    email: string;
+}
+
 interface Tutor {
     fullName: string;
     gender: string | null;
@@ -13,6 +19,7 @@ interface Tutor {
     address: string | null;
     email : string;
     avatarUrl: string | null;
+    students: Student[];
 }
 
 export default function TutorDetailPage(){
@@ -66,6 +73,24 @@ export default function TutorDetailPage(){
           <p>Email: {tutor.email}</p>
           <p>Address: {tutor.address}</p>
 
+        
+          <h2>Students</h2>
+            {tutor.students.length > 0 ? (
+                <ul className="mt-2">
+                    {tutor.students.map((student) => (
+                        <li key={student.id}>
+                            <p><strong>{student.fullName}</strong></p>
+                            <p>Email: {student.email}</p>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p>No students assigned to this tutor.</p>
+            )}
+
          </div>
+
+        
+
       );
 }
