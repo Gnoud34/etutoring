@@ -4,13 +4,13 @@ import { hash } from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("Clearing database...");
-  await prisma.schedule.deleteMany();
-  await prisma.tutorStudent.deleteMany();
-  await prisma.blog.deleteMany();
-  await prisma.user.deleteMany();
+  // console.log("Clearing database...");
+  // await prisma.schedule.deleteMany();
+  // await prisma.tutorStudent.deleteMany();
+  // await prisma.blog.deleteMany();
+  // await prisma.user.deleteMany();
 
-  console.log("Seeding database...");
+  // console.log("Seeding database...");
 
   // Hash mật khẩu mặc định
   const passwordHash = await hash("password123", 10);
