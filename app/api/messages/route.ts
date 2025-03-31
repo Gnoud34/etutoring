@@ -1,27 +1,41 @@
-import { type NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+// biome-ignore lint/style/useImportType: <explanation>
+import { NextRequest, NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
 import { getUserFromRequest } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
-    const user = getUserFromRequest(req);
-    const { receiverId, content } = await req.json();
+    const user = await getUserFromRequest(req);
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
+    const { receiverId, content } = await req.json();
     if (!receiverId || !content) {
       return NextResponse.json({ error: "Missing fields" }, { status: 400 });
     }
 
-    // Lưu tin nhắn vào Supabase
-    const { error } = await supabase
-      .from("messages")
-      .insert([{ senderId: user.id, receiverId, content }]);
+    const message = await prisma.message.create({
+      data: {
+        senderId: user.id,
+        receiverId,
+        content,
+      },
+    });
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+    if (!message) {
+      return NextResponse.json(
+        { error: "Failed to create message" },
+        { status: 500 }
+      );
     }
 
-    return NextResponse.json({ message: "Message sent" }, { status: 201 });
+    return NextResponse.json({ message: "Message sent" }, { status: 200 });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 401 });
+    console.error("Unexpected error:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
   }
 }
