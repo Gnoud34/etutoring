@@ -23,7 +23,7 @@ export default function DocumentDetailPage() {
       if (!id) return;
 
       try {
-        const response = await fetch(`/api/documents?id=${id}`); // Sử dụng API documents của bạn
+        const response = await fetch(`/api/documents?id=${id}`);
         if (!response.ok) {
           throw new Error(`HTTP error: ${response.status}`);
         }
