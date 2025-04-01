@@ -7,6 +7,12 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Calendar } from '@/components/ui/calendar';
 
+interface Student {
+    id: string;
+    fullName: string;
+    email: string;
+}
+
 interface Tutor {
   fullName: string;
   email: string;
@@ -15,6 +21,7 @@ interface Tutor {
   phoneNumber: string | null;
   address: string | null;
   avatarUrl: string | null;
+
 }
 
 export default function TutorDetailPage() {
@@ -39,7 +46,6 @@ export default function TutorDetailPage() {
     }
     fetchTutor();
   }, [id]);
-
   if (loading) {
     return (
       <div className="flex justify-center items-center min-h-screen">
@@ -97,4 +103,5 @@ export default function TutorDetailPage() {
       </div>
     </div>
   );
+
 }

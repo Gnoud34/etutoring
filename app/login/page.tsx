@@ -1,28 +1,11 @@
-// import OTPLogin from '@/components/auth/OTPLogin'
-
-// export default function LoginPage() {
-//   return (
-//     <div>
-//       <h1>Đăng Nhập</h1>
-//       <OTPLogin />
-//     </div>
-//   )
-// }
-'use client';
-
-import LoginForm from '@/components/auth/LoginForm';
+import { LoginForm } from "@/components/login-form"
 
 export default function LoginPage() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen p-4">
-      <div className="max-w-md w-full space-y-8">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Đăng nhập
-          </h2>
-        </div>
+    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
+      <div className="w-full max-w-sm">
         <LoginForm />
       </div>
     </div>
-  );
+  )
 }

@@ -1,24 +1,72 @@
+// File: app/api/me/route.ts
+
 import { NextResponse } from "next/server";
-import prisma from "@/lib/prisma";
 import { cookies } from "next/headers";
+import { PrismaClient } from "@prisma/client";
+import jwt from "jsonwebtoken";
+
+const prisma = new PrismaClient();
+
+interface JwtPayload {
+  userId: string;
+  username: string;
+  email: string;
+  role: string;
+  iat: number;
+  exp: number;
+}
 
 export async function GET() {
-  const cookieStore = cookies();
-  const sessionId = (await cookieStore).get("session_id")?.value;
+  const JWT_SECRET = process.env.JWT_SECRET;
 
-  if (!sessionId) {
-    return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+  try {
+    const cookieStore = cookies();
+    const tokenCookie = (await cookieStore).get("session_token");
+
+    if (!tokenCookie?.value) {
+      return NextResponse.json({ message: "Chưa xác thực." }, { status: 401 });
+    }
+
+    const token = tokenCookie.value;
+
+    let payload: JwtPayload;
+    try {
+      payload = jwt.verify(token, JWT_SECRET as string) as JwtPayload;
+    } catch {
+      return NextResponse.json(
+        { message: "Phiên đăng nhập không hợp lệ hoặc đã hết hạn." },
+        { status: 401 }
+      );
+    }
+
+    const userId = payload.userId;
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        username: true,
+        fullName: true,
+        email: true,
+        role: true,
+        avatarUrl: true,
+      },
+    });
+
+    if (!user) {
+      return NextResponse.json(
+        { message: "Người dùng không tồn tại." },
+        { status: 401 }
+      );
+    }
+
+    return NextResponse.json(user, { status: 200 });
+  } catch {
+    return NextResponse.json(
+      { message: "Đã xảy ra lỗi không mong muốn." },
+      { status: 500 }
+    );
+  } finally {
+    await prisma.$disconnect();
   }
-
-  const session = await prisma.session.findUnique({
-    where: { id: sessionId },
-    include: { user: true },
-  });
-
-  if (!session || new Date(session.expiresAt) < new Date()) {
-    (await cookieStore).set("session_id", "", { expires: new Date(0), path: "/" });
-    return NextResponse.json({ error: "Session expired" }, { status: 401 });
-  }
-
-  return NextResponse.json({ user: session.user });
 }

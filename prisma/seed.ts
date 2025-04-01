@@ -13,28 +13,47 @@ async function main() {
   console.log("Seeding database...");
 
   // Hash mật khẩu mặc định
-  const passwordHash = await hash("password123", 10);
+  const passwordHash = await hash("Hanoi@2016", 10);
+  const avatarUrl = "/faceSample.png";
 
   // Tạo 3 giáo viên
   const tutors = [];
   for (const tutorData of [
     {
-      fullName: "Anh Long",
+      fullName: "Long Trần",
+      username: "tutor1",
       email: "tutor1@example.com",
       password: passwordHash,
       role: "TUTOR",
+      gender: "Male",
+      dateOfBirth: new Date("1980-01-01"),
+      phoneNumber: "0123456789",
+      address: "123 Tutor Street",
+      avatarUrl: "https://avatars.githubusercontent.com/u/55429399?v=4",
     },
     {
       fullName: "Quân Đỗ",
+      username: "tutor2",
       email: "tutor2@example.com",
       password: passwordHash,
       role: "TUTOR",
+      gender: "Female",
+      dateOfBirth: new Date("1985-05-15"),
+      phoneNumber: "0987654321",
+      address: "456 Tutor Lane",
+      avatarUrl,
     },
     {
-      fullName: "Giang Nguyễn",
+      fullName: "Tutor Three",
+      username: "tutor3",
       email: "tutor3@example.com",
       password: passwordHash,
       role: "TUTOR",
+      gender: "Male",
+      dateOfBirth: new Date("1990-10-20"),
+      phoneNumber: "0112233445",
+      address: "789 Tutor Ave",
+      avatarUrl,
     },
   ]) {
     tutors.push(await prisma.user.create({ data: tutorData }));
@@ -47,9 +66,15 @@ async function main() {
       await prisma.user.create({
         data: {
           fullName: `Student ${i + 1}`,
+          username: `student${i + 1}`,
           email: `student${i + 1}@example.com`,
           password: passwordHash,
           role: "STUDENT",
+          gender: i % 2 === 0 ? "Male" : "Female",
+          dateOfBirth: new Date(`2000-${(i % 12) + 1}-15`),
+          phoneNumber: `01234567${90 + i}`,
+          address: `Student Address ${i + 1}`,
+          avatarUrl,
         },
       })
     );
