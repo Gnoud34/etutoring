@@ -11,7 +11,8 @@ export async function GET() {
                         id: true,
                         fullName: true,
                         email: true
-                    }},
+                    }
+                },
                 Student: {
                     select: {
                         id: true,
@@ -19,11 +20,13 @@ export async function GET() {
                         email: true
                     }
                 }
-                }
-            });
+            }
+        });
         return NextResponse.json(tutorstudents);
-    }catch (error) {
+    } catch (error) {
         console.error(error);
+        return NextResponse.json({ error: "Get failed" }, { status: 500 });
 
     }
 }
+
