@@ -67,7 +67,7 @@ model Message {
 model Session {
   id           String   @id @default(uuid())
   userId       String
-  sessionToken String   @db.Text
+  sessionToken String
   expiresAt    DateTime
   createdAt    DateTime @default(now())
   user         User     @relation(fields: [userId], references: [id])
@@ -76,8 +76,8 @@ model Session {
 model Document {
   id          String   @id @default(uuid())
   userId      String
-  fileName    String   @db.Text
-  documentUrl String   @db.Text
+  fileName    String
+  documentUrl String
   createdAt   DateTime @default(now())
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
