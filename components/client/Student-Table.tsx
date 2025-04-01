@@ -32,6 +32,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 interface Student {
+  gender: string | null;
   id: string;
   fullName: string | null;
   phoneNumber: string | null;
@@ -121,10 +122,8 @@ export default function StudentsTable() {
 
           const result = await response.json();
 
-          // Remove deleted students from the list
           setStudents(students.filter(student => !student.isSelected));
           
-          // Reset selection
           setIsAllSelected(false);
           
           toast.success(`${result.deletedCount} students deleted successfully`);
@@ -214,6 +213,7 @@ export default function StudentsTable() {
               </TableHead>
               <TableHead className="w-[100px]">Hình ảnh</TableHead>
               <TableHead>Tên</TableHead>
+              <TableHead>Giới tính</TableHead>
               <TableHead>Số điện thoại</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Địa chỉ</TableHead>
@@ -241,7 +241,7 @@ export default function StudentsTable() {
                       />
                     ) : (
                       <Image
-                        src="/default-avatar.png"
+                        src="https://supabase.digii.vn/storage/v1/object/public/image/default_avatar.jpeg"
                         alt="Default Avatar"
                         width={50}
                         height={50}
@@ -259,6 +259,7 @@ export default function StudentsTable() {
                     {student.fullName}
                   </Link>
                 </TableCell>
+                <TableCell>{student.gender}</TableCell>
                 <TableCell>{student.phoneNumber || "N/A"}</TableCell>
                 <TableCell>{student.email}</TableCell>
                 <TableCell>{student.address || "N/A"}</TableCell>

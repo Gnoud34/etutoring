@@ -241,7 +241,7 @@ export default function TutorsTable() {
                                             />
                                         ) : (
                                             <Image
-                                                src="/default-avatar.png"
+                                                src="https://supabase.digii.vn/storage/v1/object/public/image/default_avatar.jpeg"
                                                 alt="Default Avatar"
                                                 width={50}
                                                 height={50}
