@@ -5,11 +5,9 @@ const prisma = new PrismaClient();
 
 export async function GET(request: NextRequest) {
   try {
-    // Lấy blogId từ query parameter
     const searchParams = request.nextUrl.searchParams;
     const blogId = searchParams.get("id");
 
-    // Nếu có blogId, trả về chi tiết của blog đó
     if (blogId) {
       const blog = await prisma.blog.findUnique({
         where: { id: blogId },
@@ -36,7 +34,6 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Nếu không có blogId, trả về toàn bộ danh sách blog
     const blogs = await prisma.blog.findMany({
       include: {
         author: {

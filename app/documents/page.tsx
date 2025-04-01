@@ -226,7 +226,7 @@ export default function DocumentUploadForm() {
                  <div>
                     <span>Upload successful: {uploadResult.fileName}</span>
                     {uploadResult.documentUrl && (
-                        <a href={uploadResult.documentUrl} target="_blank" rel="noopener noreferrer" className="ml-2 text-blue-600 hover:underline inline-flex items-center text-xs">
+                        <a href={`https://docs.google.com/viewerng/viewer?url=${encodeURIComponent(uploadResult.documentUrl)}`} target="_blank" rel="noopener noreferrer" className="ml-2 text-blue-600 hover:underline inline-flex items-center text-xs">
                            (View file <ExternalLink className="h-3 w-3 ml-1"/>)
                         </a>
                     )}
