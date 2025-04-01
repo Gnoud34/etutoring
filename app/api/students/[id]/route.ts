@@ -15,7 +15,9 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
       where: { id },
       select: {
         id: true,
+        email: true,
         fullName: true,
+        avatarUrl: true,  
         gender: true,
         address: true,
         dateOfBirth: true,
