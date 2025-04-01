@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
         where: { id: blogId },
         include: {
           author: {
-            select: { id: true, fullName: true, email: true },
+            select: { id: true, fullName: true, email: true, avatarUrl: true },
           },
           Comment: {
             orderBy: { createdAt: "desc" },
@@ -28,26 +28,20 @@ export async function GET(request: NextRequest) {
         );
       }
 
-      return NextResponse.json(
-        { success: true, data: blog },
-        { status: 200 }
-      );
+      return NextResponse.json({ success: true, data: blog }, { status: 200 });
     }
 
     const blogs = await prisma.blog.findMany({
       include: {
         author: {
-          select: { id: true, fullName: true, email: true },
+          select: { id: true, fullName: true, email: true, avatarUrl: true },
         },
         _count: { select: { Comment: true } },
       },
       orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json(
-      { success: true, data: blogs },
-      { status: 200 }
-    );
+    return NextResponse.json({ success: true, data: blogs }, { status: 200 });
   } catch (error) {
     console.error("Error fetching blogs:", error);
     return NextResponse.json(

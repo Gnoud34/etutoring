@@ -29,10 +29,10 @@
 // }
 
 // app/blogs/page.tsx
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Card,
   CardContent,
@@ -49,15 +49,18 @@ interface Author {
   id: string;
   fullName: string | null;
   email: string;
+  avatarUrl: string | null;
 }
 
-interface BlogListItem { // Đổi tên để phân biệt với BlogDetail
+interface BlogListItem {
+  // Đổi tên để phân biệt với BlogDetail
   id: string;
   title: string;
   // Giả sử bạn chỉ lấy một đoạn ngắn content hoặc excerpt ở đây
   content: string; // Hoặc excerpt: string;
   createdAt: string;
   author: Author;
+  imageUrl: string | null;
   _count: {
     Comment: number;
   };
@@ -73,7 +76,7 @@ export default function BlogsListPage() {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch('/api/blogs'); // API lấy danh sách
+        const res = await fetch("/api/blogs"); // API lấy danh sách
         if (!res.ok) {
           throw new Error(`Lỗi mạng: ${res.status} ${res.statusText}`);
         }
@@ -81,11 +84,11 @@ export default function BlogsListPage() {
         if (data.success && Array.isArray(data.data)) {
           setBlogs(data.data);
         } else {
-          throw new Error(data.message || 'Định dạng dữ liệu API không đúng.');
+          throw new Error(data.message || "Định dạng dữ liệu API không đúng.");
         }
       } catch (err: any) {
-        console.error('Error fetching blogs:', err);
-        setError(err.message || 'Đã xảy ra lỗi khi tải danh sách blog.');
+        console.error("Error fetching blogs:", err);
+        setError(err.message || "Đã xảy ra lỗi khi tải danh sách blog.");
       } finally {
         setLoading(false);
       }
@@ -95,10 +98,12 @@ export default function BlogsListPage() {
 
   // Hàm định dạng ngày tháng đơn giản
   const formatDateShort = (dateString: string) => {
-      return new Date(dateString).toLocaleDateString('vi-VN', {
-          year: 'numeric', month: 'short', day: 'numeric'
-      });
-  }
+    return new Date(dateString).toLocaleDateString("vi-VN", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  };
 
   // === Render Loading State ===
   if (loading) {
@@ -131,7 +136,9 @@ export default function BlogsListPage() {
   if (error) {
     return (
       <div className="container mx-auto px-4 py-8 text-center">
-        <h1 className="text-3xl font-bold mb-4 text-red-600">Oops! Đã có lỗi</h1>
+        <h1 className="text-3xl font-bold mb-4 text-red-600">
+          Oops! Đã có lỗi
+        </h1>
         <p className="text-red-500 mb-4">{error}</p>
         <Button onClick={() => window.location.reload()}>Thử lại</Button>
       </div>
@@ -141,29 +148,44 @@ export default function BlogsListPage() {
   // === Render Blog List ===
   return (
     <div className="container mx-auto px-4 py-8 max-w-3xl">
-      <h1 className="text-3xl font-bold mb-8 text-center md:text-left">Bài viết mới nhất</h1>
+      <h1 className="text-3xl font-bold mb-8 text-center md:text-left">
+        Bài viết mới nhất
+      </h1>
       {blogs.length === 0 ? (
-        <p className="text-center text-gray-500">Chưa có bài viết nào được đăng.</p>
+        <p className="text-center text-gray-500">
+          Chưa có bài viết nào được đăng.
+        </p>
       ) : (
         <div className="space-y-6">
           {blogs.map((blog) => (
             <Link
-                key={blog.id}
-                href={`/blogs/${blog.id}`} // Link đến trang chi tiết
-                passHref
-                legacyBehavior>
-              <a className="block group"> {/* Dùng <a> với legacyBehavior */}
+              key={blog.id}
+              href={`/blogs/${blog.id}`} // Link đến trang chi tiết
+              passHref
+              legacyBehavior
+            >
+              <a className="block group">
+                {" "}
+                {/* Dùng <a> với legacyBehavior */}
                 <Card className="transition-all duration-200 ease-in-out group-hover:border-primary group-hover:shadow-md">
                   <CardHeader>
-                    <CardTitle className="text-xl group-hover:text-primary">{blog.title || "Tiêu đề không xác định"}</CardTitle>
+                    <CardTitle className="text-xl group-hover:text-primary text-primary">
+                      {blog.title || "Tiêu đề không xác định"}
+                    </CardTitle>
                     <CardDescription>
-                      Bởi {blog.author?.fullName || blog.author?.email || 'Tác giả ẩn danh'} - {formatDateShort(blog.createdAt)}
+                      Author:{" "}
+                      {blog.author?.fullName ||
+                        blog.author?.email ||
+                        "Tác giả ẩn danh"}{" "}
+                      - {formatDateShort(blog.createdAt)}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <p className="text-sm text-muted-foreground line-clamp-3">
                       {/* Hiển thị excerpt hoặc cắt bớt content */}
-                      {blog.content ? `${blog.content.substring(0, 150)}...` : "Nội dung đang cập nhật..."}
+                      {blog.content
+                        ? `${blog.content.substring(0, 150)}...`
+                        : "Nội dung đang cập nhật..."}
                     </p>
                   </CardContent>
                   <CardFooter>
@@ -171,6 +193,13 @@ export default function BlogsListPage() {
                       {blog._count.Comment} bình luận
                     </p>
                   </CardFooter>
+                  {blog.imageUrl && (
+                    <img
+                      src={blog.imageUrl}
+                      alt={blog.title}
+                      className=" py-2 px-2 rounded-xl w-full h-full object-cover rounded-b-lg"
+                    />
+                  )}
                 </Card>
               </a>
             </Link>
