@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { ArrowLeft, CalendarDays } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -182,6 +183,27 @@ export default function TutorDetailPage() {
           )}
         </CardContent>
       </Card>
+
+{/* Card Placeholder cho Thời khóa biểu */}
+<Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <CalendarDays className="h-5 w-5 text-muted-foreground" />
+            Thời khóa biểu
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">
+            Thời khóa biểu của sinh viên sẽ được hiển thị ở đây trong tương lai.
+          </p>
+          {/* Hoặc có thể thêm Skeleton ở đây nếu muốn */}
+          {/* <div className="space-y-2 mt-2">
+             <Skeleton className="h-8 w-full" />
+             <Skeleton className="h-8 w-full" />
+          </div> */}
+        </CardContent>
+      </Card>
+
     </div>
   );
 }

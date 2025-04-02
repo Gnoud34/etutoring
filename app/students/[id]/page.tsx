@@ -1,197 +1,227 @@
-// 'use client'
+'use client'
 
-// import { useState, useEffect } from "react";
-// import { useParams, useRouter } from "next/navigation";
-// import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-// import { Button } from "@/components/ui/button";
-// import { Skeleton } from "@/components/ui/skeleton";
-// import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-// import { ArrowLeft } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { ArrowLeft, CalendarDays } from "lucide-react"; // Thêm icon nếu muốn
 
-// interface Student {
-//   fullName: string;
-//   gender: string | null;
-//   dateOfBirth: string | null;
-//   phoneNumber: string | null;
-//   address: string | null;
-//   avatar?: string | null;
-// }
-
-// export default function StudentDetailPage() {
-//   const { id } = useParams();
-//   const router = useRouter();
-//   const [student, setStudent] = useState<Student | null>(null);
-//   const [loading, setLoading] = useState(true);
-
-//   useEffect(() => {
-//     async function fetchStudent() {
-//       if (!id) return;
-
-//       try {
-//         const response = await fetch(`/api/students/${id}`);
-//         if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
-//         const data = await response.json();
-//         setStudent(data);
-//       } catch (error) {
-//         console.error("Failed to load student info", error);
-//       } finally {
-//         setLoading(false);
-//       }
-//     }
-
-//     fetchStudent();
-//   }, [id]);
-
-//   if (loading) {
-//     return (
-//       <div className="flex justify-center items-center min-h-screen">
-//         <Skeleton className="w-96 h-96 rounded-lg" />
-//       </div>
-//     );
-//   }
-
-//   if (!student) {
-//     return <div className="text-center text-red-500">Student not found</div>;
-//   }
-
-//   return (
-//     <div className="flex flex-col items-center min-h-screen py-10 bg-gray-100 dark:bg-gray-900">
-//       <Button
-//         variant="outline"
-//         onClick={() => router.back()}
-//         className="absolute top-6 left-6 flex items-center gap-2"
-//       >
-//         <ArrowLeft size={20} /> Quay lại
-//       </Button>
-
-//       <Card className="w-full max-w-md bg-white dark:bg-gray-800 shadow-lg rounded-lg">
-//         <CardHeader className="flex flex-col items-center">
-//           <Avatar className="w-24 h-24">
-//             <AvatarImage
-//               src={student.avatar || "/default-avatar.png"}
-//               alt={student.fullName}
-//             />
-//             <AvatarFallback>{student.fullName.charAt(0)}</AvatarFallback>
-//           </Avatar>
-//           <CardTitle className="text-xl mt-4">{student.fullName}</CardTitle>
-//         </CardHeader>
-//         <CardContent className="space-y-4">
-//           <p className="text-gray-600 dark:text-gray-300">
-//             <strong>Giới tính:</strong> {student.gender || "Không có"}
-//           </p>
-//           <p className="text-gray-600 dark:text-gray-300">
-//             <strong>Ngày sinh:</strong> {student.dateOfBirth || "Không có"}
-//           </p>
-//           <p className="text-gray-600 dark:text-gray-300">
-//             <strong>Số điện thoại:</strong> {student.phoneNumber || "Không có"}
-//           </p>
-//           <p className="text-gray-600 dark:text-gray-300">
-//             <strong>Địa chỉ:</strong> {student.address || "Không có"}
-//           </p>
-//         </CardContent>
-//       </Card>
-//     </div>
-//   );
-// }
-
-
-'use client';
-
-import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Calendar } from '@/components/ui/calendar';
-
+// Interface Student cập nhật để khớp API và bao gồm email, id
 interface Student {
-  fullName: string;
+  id: string;
   email: string;
+  fullName: string;
+  avatarUrl?: string | null; // Đổi tên từ avatar -> avatarUrl
   gender: string | null;
-  dateOfBirth: string | null;
+  dateOfBirth: string | null; // API trả về dạng string 'YYYY-MM-DD'
   phoneNumber: string | null;
   address: string | null;
-  avatarUrl: string | null;
 }
 
 export default function StudentDetailPage() {
   const { id } = useParams();
+  const studentId = Array.isArray(id) ? id[0] : id; // Đảm bảo id là string
   const router = useRouter();
   const [student, setStudent] = useState<Student | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null); // Thêm state lỗi
 
   useEffect(() => {
     async function fetchStudent() {
-      if (!id) return;
+      if (!studentId) {
+        setError("Student ID is missing.");
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      setError(null);
+
       try {
-        const response = await fetch(`/api/students/${id}`);
-        if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
-        const data = await response.json();
+        // Sử dụng API route /api/students/[id] thay vì /api/users/[id]
+        const response = await fetch(`/api/students/${studentId}`);
+        if (!response.ok) {
+           const errorData = await response.json();
+           throw new Error(errorData.error || `HTTP error: ${response.status}`);
+        }
+        const data: Student = await response.json();
         setStudent(data);
-      } catch (error) {
-        console.error('Failed to load student info', error);
+      } catch (err) {
+        console.error("Failed to load student info", err);
+         setError(err instanceof Error ? err.message : "An unknown error occurred while fetching student data.");
       } finally {
         setLoading(false);
       }
     }
-    fetchStudent();
-  }, [id]);
 
+    fetchStudent();
+  }, [studentId]);
+
+  // Hàm lấy chữ cái đầu cho Avatar Fallback
+  const getInitials = (name: string | null | undefined) => {
+      if (!name) return "?";
+      const names = name.split(' ');
+      if (names.length === 1) return names[0][0]?.toUpperCase() || "?";
+      return (names[0][0]?.toUpperCase() || "") + (names[names.length - 1][0]?.toUpperCase() || "");
+  };
+
+   // Định dạng lại ngày sinh nếu có
+  const formattedDateOfBirth = student?.dateOfBirth
+    ? new Date(student.dateOfBirth).toLocaleDateString('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      })
+    : null; // Trả về null nếu không có
+
+   // Hàm hiển thị giá trị hoặc fallback text
+    const renderDetail = (value: string | null | undefined, fallback = "-") => {
+        return value || <span className="italic text-muted-foreground">{fallback}</span>;
+    };
+
+
+  // --- Loading State ---
   if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
-        <Skeleton className="w-96 h-96 rounded-lg" />
-      </div>
+         <div className="container mx-auto p-4 lg:p-6 space-y-6">
+            {/* Skeleton for Back Button */}
+            <Skeleton className="h-10 w-28 mb-4" />
+            {/* Skeleton for Main Info Card */}
+            <Card className="overflow-hidden">
+                <CardHeader className="bg-muted/40 p-4 lg:p-6">
+                    <div className="flex flex-col sm:flex-row items-start gap-4 lg:gap-6">
+                        {/* Left Group Skeleton */}
+                        <div className="flex items-start gap-4 flex-grow">
+                            <Skeleton className="h-20 w-20 lg:h-24 lg:w-24 rounded-full flex-shrink-0" />
+                            <div className="space-y-2 mt-1 flex-grow">
+                                <Skeleton className="h-7 w-3/4 lg:h-8" /> {/* Name */}
+                                <Skeleton className="h-4 w-full lg:w-5/6" /> {/* Email */}
+                            </div>
+                        </div>
+                        {/* Right Group Skeleton */}
+                        <div className="text-sm w-full sm:w-auto space-y-1.5 mt-2 sm:mt-1 flex-shrink-0">
+                            <Skeleton className="h-4 w-36 sm:w-40" /> {/* Phone */}
+                            <Skeleton className="h-4 w-28 sm:w-32" /> {/* Gender */}
+                            <Skeleton className="h-4 w-32 sm:w-36" /> {/* DOB */}
+                        </div>
+                    </div>
+                </CardHeader>
+                <CardContent className="p-4 lg:p-6 pt-4 text-sm border-t">
+                    <Skeleton className="h-4 w-16 mb-1" /> {/* Address Label */}
+                    <Skeleton className="h-4 w-full" /> {/* Address Value */}
+                </CardContent>
+            </Card>
+            {/* Skeleton for Timetable Card */}
+            <Card>
+                <CardHeader>
+                    <Skeleton className="h-6 w-40" />
+                </CardHeader>
+                <CardContent>
+                    <Skeleton className="h-10 w-full" />
+                </CardContent>
+            </Card>
+        </div>
     );
   }
 
+  // --- Error State ---
+  if (error) {
+     return (
+        <div className="container mx-auto p-4 text-center text-red-600">
+             <Button
+                variant="outline"
+                onClick={() => router.back()}
+                className="absolute top-6 left-6 flex items-center gap-2"
+              >
+                <ArrowLeft size={20} /> Quay lại
+              </Button>
+             <p className="mt-20">Lỗi: {error}</p>
+        </div>
+     );
+   }
+
+  // --- Not Found State ---
   if (!student) {
-    return <div className="text-center text-red-500">Student not found</div>;
+    return (
+        <div className="container mx-auto p-4 text-center">
+            <p className="mt-20">Không tìm thấy thông tin sinh viên.</p>
+        </div>
+    );
   }
 
+  // --- Main Content ---
   return (
-    <div className="flex flex-col min-h-screen p-6 bg-gray-100 dark:bg-gray-900">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Phần 1: Thông tin học sinh */}
-        <Card className="bg-white dark:bg-gray-800 shadow-lg">
-          <CardHeader className="flex flex-col items-center">
-            <Avatar className="w-24 h-24">
-              <AvatarImage src={student.avatarUrl || '/default-avatar.png'} alt={student.fullName} />
-              <AvatarFallback>{student.fullName.charAt(0)}</AvatarFallback>
-            </Avatar>
-            <CardTitle className="text-xl mt-4">{student.fullName}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-gray-600 dark:text-gray-300">
-            <p><strong>Email:</strong> {student.email || 'Không có'}</p>
-            <p><strong>Giới tính:</strong> {student.gender || 'Không có'}</p>
-            <p><strong>Ngày sinh:</strong> {student.dateOfBirth || 'Không có'}</p>
-            <p><strong>Số điện thoại:</strong> {student.phoneNumber || 'Không có'}</p>
-            <p><strong>Địa chỉ:</strong> {student.address || 'Không có'}</p>
-          </CardContent>
-        </Card>
+    <div className="container mx-auto p-4 lg:p-6 space-y-6">
+      {/* Card thông tin chính */}
+      <Card className="overflow-hidden">
+        <CardHeader className="bg-muted/40 p-4 lg:p-6">
+             <div className="flex flex-col sm:flex-row items-start gap-4 lg:gap-6">
+                 {/* Nhóm Trái: Avatar + Tên/Email */}
+                <div className="flex items-start gap-4 flex-grow">
+                    <Avatar className="h-20 w-20 lg:h-24 lg:w-24 border flex-shrink-0">
+                        <AvatarImage src={student.avatarUrl ?? undefined} alt={student.fullName} />
+                        {/* Sử dụng hàm getInitials */}
+                        <AvatarFallback>{getInitials(student.fullName)}</AvatarFallback>
+                    </Avatar>
+                    <div className="grid gap-1 mt-1">
+                        <CardTitle className="text-2xl lg:text-3xl">{student.fullName}</CardTitle>
+                        {/* Hiển thị Email trong CardDescription */}
+                        <CardDescription>{student.email}</CardDescription>
+                    </div>
+                </div>
 
-        {/* Phần 2: Dashboard nhỏ */}
-        <Card className="bg-white dark:bg-gray-800 shadow-lg">
-          <CardHeader>
-            <CardTitle>Dashboard</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-gray-600 dark:text-gray-300">Thông tin tổng quan về học sinh sẽ được hiển thị ở đây.</p>
-          </CardContent>
-        </Card>
-      </div>
+                 {/* Nhóm Phải: Thông tin chi tiết */}
+                 <div className="text-sm w-full sm:w-auto sm:text-right mt-2 sm:mt-1 flex-shrink-0">
+                     <dl className="space-y-1">
+                         <div className="flex justify-between sm:justify-end items-center gap-2">
+                             <dt className="text-muted-foreground">Điện thoại:</dt>
+                             <dd className="font-medium">{renderDetail(student.phoneNumber)}</dd>
+                         </div>
+                         <div className="flex justify-between sm:justify-end items-center gap-2">
+                             <dt className="text-muted-foreground">Giới tính:</dt>
+                             <dd className="font-medium">{renderDetail(student.gender)}</dd>
+                         </div>
+                         <div className="flex justify-between sm:justify-end items-center gap-2">
+                             <dt className="text-muted-foreground">Ngày sinh:</dt>
+                             <dd className="font-medium">{renderDetail(formattedDateOfBirth)}</dd>
+                         </div>
+                     </dl>
+                 </div>
+            </div>
+        </CardHeader>
 
-      {/* Phần 3: Lịch học */}
-      <div className="mt-6">
-        <Card className="bg-white dark:bg-gray-800 shadow-lg">
-          <CardHeader>
-            <CardTitle>Lịch học</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Calendar className="border rounded-lg p-4" />
-          </CardContent>
-        </Card>
-      </div>
+        {/* Hiển thị địa chỉ nếu có */}
+        {student.address && (
+            <CardContent className="p-4 lg:p-6 pt-4 text-sm border-t">
+                <div>
+                    <dt className="text-muted-foreground">Địa chỉ</dt>
+                    <dd className="font-medium mt-0.5">{renderDetail(student.address)}</dd>
+                </div>
+            </CardContent>
+        )}
+      </Card>
+
+      {/* Card Placeholder cho Thời khóa biểu */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <CalendarDays className="h-5 w-5 text-muted-foreground" />
+            Thời khóa biểu
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">
+            Thời khóa biểu của sinh viên sẽ được hiển thị ở đây trong tương lai.
+          </p>
+          {/* Hoặc có thể thêm Skeleton ở đây nếu muốn */}
+          {/* <div className="space-y-2 mt-2">
+             <Skeleton className="h-8 w-full" />
+             <Skeleton className="h-8 w-full" />
+          </div> */}
+        </CardContent>
+      </Card>
     </div>
   );
 }
