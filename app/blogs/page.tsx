@@ -197,7 +197,7 @@ export default function BlogsListPage() {
                     <img
                       src={blog.imageUrl}
                       alt={blog.title}
-                      className=" py-2 px-2 rounded-xl w-full h-full object-cover rounded-b-lg"
+                      className=" py-2 px-2 rounded-xl w-full h-full object-cover rounded-lg"
                     />
                   )}
                 </Card>
