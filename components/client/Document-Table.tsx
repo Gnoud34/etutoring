@@ -1,14 +1,7 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
-import {
-  Edit,
-  MoreHorizontal,
-  Trash,
-  Loader2,
-  Search,
-  Eye,
-} from "lucide-react";
+import React, { useState, useEffect, useMemo } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -17,302 +10,322 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  FileText,
+  ExternalLink,
+  Eye,
+  AlertCircle,
+  Search,
+} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
-import { toast } from "sonner";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
-interface Document {
-  fileName: string | null;
-  email: string;
-  address: string | null;
+interface UserInfo {
+  id: string;
+  fullName: string | null;
+  email?: string;
   avatarUrl?: string | null;
-  isSelected?: boolean;
-  role?: string;
+}
+interface DocumentDataFromApi {
+  id: string;
+  fileName: string;
+  documentUrl: string;
+  userId: string;
+  createdAt: string;
+  author: UserInfo;
+}
+interface DocumentListItem extends Omit<DocumentDataFromApi, "author"> {
+  user: UserInfo;
 }
 
-export default function StudentsTable() {
-  const router = useRouter();
-  const [searchTerm, setSearchTerm] = useState("");
-  const [students, setStudents] = useState<Student[]>([]);
+const getInitials = (name: string | null | undefined): string => {
+  if (!name) return "?";
+  const names = name.split(" ");
+  if (names.length === 1) return names[0][0]?.toUpperCase() || "?";
+  return (
+    (names[0][0]?.toUpperCase() || "") +
+    (names[names.length - 1][0]?.toUpperCase() || "")
+  );
+};
+const formatDateTime = (dateTimeString: string | Date | undefined): string => {
+  if (!dateTimeString) return "-";
+  try {
+    const dateObj =
+      typeof dateTimeString === "string"
+        ? new Date(dateTimeString)
+        : dateTimeString;
+    if (isNaN(dateObj.getTime())) return "Invalid Date";
+    const options: Intl.DateTimeFormatOptions = {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    };
+    return new Intl.DateTimeFormat("vi-VN", options).format(dateObj);
+  } catch (e) {
+    return "Date Error";
+  }
+};
+
+export default function DocumentTable() {
+  const [documents, setDocuments] = useState<DocumentListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isPending, startTransition] = useTransition();
-  const [isAllSelected, setIsAllSelected] = useState(false);
+  const [error, setError] = useState<string | null>(null); 
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [previewDocument, setPreviewDocument] =
+    useState<DocumentListItem | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
-    async function fetchStudents() {
+    let isMounted = true;
+    setIsLoading(true);
+    setError(null); 
+    setDocuments([]);
+
+    async function fetchAllDocuments() {
       try {
-        const response = await fetch("/api/users");
-        if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
-        const data = await response.json();
-        // Filter only students
-        const studentUsers = (data.users as Student[]).filter(
-          (user) => user.role === "STUDENT"
-        );
-        setStudents(
-          studentUsers.map((student: Student) => ({
-            ...student,
-            isSelected: false,
-          }))
-        );
-      } catch {
-        toast.error("Failed to fetch students");
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    fetchStudents();
-  }, []);
-
-  const filteredStudents = students.filter(
-    (student) =>
-      student.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      student.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      student.phoneNumber?.includes(searchTerm)
-  );
-
-  const handleSingleDelete = async (id: string) => {
-    startTransition(async () => {
-      try {
-        const response = await fetch(`/api/users/${id}`, {
-          method: "DELETE",
-        });
-
+        const response = await fetch(`/api/documents`);
+        if (!isMounted) return;
         if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.message || "Failed to delete student");
-        }
-
-        // Remove the deleted student from the list
-        setStudents(students.filter((student) => student.id !== id));
-
-        toast.success("Student deleted successfully");
-      } catch (error) {
-        toast.error(
-          error instanceof Error ? error.message : "Failed to delete student"
-        );
-      }
-    });
-  };
-
-  const handleBulkDelete = async () => {
-    const selectedIds = selectedStudents.map((student) => student.id);
-
-    // Confirm before bulk deletion
-    const confirmed = window.confirm(
-      `Are you sure you want to delete ${selectedIds.length} students?`
-    );
-
-    if (confirmed) {
-      startTransition(async () => {
-        try {
-          const response = await fetch("/api/users/bulk-delete", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ userIds: selectedIds }),
-          });
-
-          if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || "Failed to delete students");
-          }
-
-          const result = await response.json();
-
-          setStudents(students.filter((student) => !student.isSelected));
-
-          setIsAllSelected(false);
-
-          toast.success(`${result.deletedCount} students deleted successfully`);
-        } catch (error) {
-          toast.error(
-            error instanceof Error ? error.message : "Bulk deletion failed"
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(
+            errorData.message || `Lỗi ${response.status} khi tải tài liệu.`
           );
         }
-      });
+        const data = await response.json();
+        if (data.success === true && Array.isArray(data.data)) {
+          const fetchedDocs = data.data.map((doc: DocumentDataFromApi) => ({
+            ...doc,
+            user: doc.author || { id: doc.userId, fullName: "Unknown" },
+          }));
+          if (isMounted) setDocuments(fetchedDocs);
+        } else {
+          throw new Error(data.message || "API error.");
+        }
+      } catch (err) {
+        if (isMounted) {
+          console.error("Error fetching documents:", err);
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Error fetching documents."
+          ); 
+          setDocuments([]);
+        }
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
     }
+
+    fetchAllDocuments();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const handlePreviewClick = (doc: DocumentListItem) => {
+    setPreviewDocument(doc);
+    setIsPreviewOpen(true);
   };
 
-  const handleView = (id: string) => {
-    router.push(`/students/${id}`);
-  };
-
-  const handleEdit = (id: string) => {
-    router.push(`/students/${id}?edit=true`);
-  };
-
-  const handleSelectAll = () => {
-    const newIsAllSelected = !isAllSelected;
-    setIsAllSelected(newIsAllSelected);
-    setStudents(
-      students.map((student) => ({
-        ...student,
-        isSelected: newIsAllSelected,
-      }))
+  const filteredDocuments = useMemo(() => {
+    if (!searchTerm.trim()) return documents;
+    const lowerSearchTerm = searchTerm.toLowerCase();
+    return documents.filter((doc) =>
+      doc.fileName?.toLowerCase().includes(lowerSearchTerm)
     );
-  };
-
-  const handleIndividualSelect = (id: string) => {
-    const updatedStudents = students.map((student) =>
-      student.id === id
-        ? { ...student, isSelected: !student.isSelected }
-        : student
-    );
-    setStudents(updatedStudents);
-
-    // Check if all students are selected
-    const allSelected = updatedStudents.every((student) => student.isSelected);
-    setIsAllSelected(allSelected);
-  };
-
-  const selectedStudents = students.filter((student) => student.isSelected);
-
-  if (isLoading) {
-    return <div>Loading...</div>;
-  }
+  }, [documents, searchTerm]);
 
   return (
-    <div className="space-y-4">
-      {selectedStudents.length > 0 && (
-        <div className="flex items-center space-x-4 p-2 bg-secondary rounded-md">
-          <span>{selectedStudents.length} sinh viên được chọn</span>
-          <Button
-            variant="destructive"
-            size="sm"
-            disabled={isPending}
-            onClick={handleBulkDelete}
-          >
-            {isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              "Xóa các sinh viên đã chọn"
-            )}
-          </Button>
+    <TooltipProvider delayDuration={100}>
+      <div className="space-y-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search by file name..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-9 max-w-sm bg-background"
+            disabled={isLoading}
+          />
         </div>
-      )}
-
-      <div className="relative">
-        <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Tìm kiếm sinh viên..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="pl-9 max-w-sm bg-background"
-        />
-      </div>
-      <div className="rounded-md border bg-background shadow-sm">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-[50px]">
-                <Checkbox
-                  checked={isAllSelected}
-                  onCheckedChange={handleSelectAll}
-                />
-              </TableHead>
-              <TableHead className="w-[100px]">Hình ảnh</TableHead>
-              <TableHead>Tên</TableHead>
-              <TableHead>Giới tính</TableHead>
-              <TableHead>Số điện thoại</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Địa chỉ</TableHead>
-              <TableHead className="w-[100px]">Thao tác</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredStudents.map((student) => (
-              <TableRow key={student.id}>
-                <TableCell>
-                  <Checkbox
-                    checked={student.isSelected}
-                    onCheckedChange={() => handleIndividualSelect(student.id)}
-                  />
-                </TableCell>
-                <TableCell>
-                  <div className="relative h-12 w-12 overflow-hidden rounded-md">
-                    {student.avatarUrl ? (
-                      <Image
-                        src={student.avatarUrl}
-                        alt={student.fullName || "Student Avatar"}
-                        width={50}
-                        height={50}
-                        className="object-cover rounded-md"
-                      />
-                    ) : (
-                      <Image
-                        src="https://supabase.digii.vn/storage/v1/object/public/image/default_avatar.jpeg"
-                        alt="Default Avatar"
-                        width={50}
-                        height={50}
-                        className="object-cover rounded-md"
-                      />
-                    )}
-                  </div>
-                </TableCell>
-
-                <TableCell className="font-medium">
-                  <Link
-                    href={`/students/${student.id}`}
-                    className="hover:underline"
-                  >
-                    {student.fullName}
-                  </Link>
-                </TableCell>
-                <TableCell>{student.gender}</TableCell>
-                <TableCell>{student.phoneNumber || "N/A"}</TableCell>
-                <TableCell>{student.email}</TableCell>
-                <TableCell>{student.address || "N/A"}</TableCell>
-                <TableCell>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        className="h-8 w-8 p-0"
-                        disabled={isPending}
-                      >
-                        {isPending ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <MoreHorizontal className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => handleView(student.id)}>
-                        <Eye className="mr-2 h-4 w-4" />
-                        Xem chi tiết
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleEdit(student.id)}>
-                        <Edit className="mr-2 h-4 w-4" />
-                        Chỉnh sửa
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="text-destructive"
-                        onClick={() => handleSingleDelete(student.id)}
-                        disabled={isPending}
-                      >
-                        <Trash className="mr-2 h-4 w-4" />
-                        Xóa
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
+        <div className="rounded-md border bg-background shadow-sm overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>File name</TableHead>
+                <TableHead className="hidden lg:table-cell">
+                  Author
+                </TableHead>
+                <TableHead className="hidden sm:table-cell text-right">
+                  Upload date
+                </TableHead>
+                <TableHead className="text-right w-[80px]">Actions</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                Array.from({ length: 5 }).map((_, index) => (
+                  <TableRow key={`skeleton-${index}`}>
+                    <TableCell>
+                      <Skeleton className="h-5 w-3/4" />
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      <Skeleton className="h-5 w-24" />
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell text-right">
+                      <Skeleton className="h-5 w-20" />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Skeleton className="h-8 w-[68px] rounded-sm" />
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : error ? ( // <<< Sử dụng biến error đã được khai báo lại
+                <TableRow>
+                  <TableCell
+                    colSpan={4}
+                    className="h-24 text-center text-destructive"
+                  >
+                    <div className="flex flex-col items-center justify-center">
+                      <AlertCircle className="h-8 w-8 mb-1" />
+                      <span>{error}</span> 
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : filteredDocuments.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={4}
+                    className="h-24 text-center text-muted-foreground"
+                  >
+                    {searchTerm
+                      ? "Cannot found any document."
+                      : "There is no document yet."}
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filteredDocuments.map((doc) => (
+                  <TableRow key={doc.id}>
+                    <TableCell className="font-medium max-w-[150px] sm:max-w-xs lg:max-w-sm">
+                      <div
+                        onClick={() => handlePreviewClick(doc)}
+                        title={doc.fileName}
+                        className="flex items-center gap-2 hover:underline cursor-pointer group"
+                      >
+                        <FileText className="h-4 w-4 flex-shrink-0 text-primary group-hover:text-primary/80" />
+                        <span className="truncate">{doc.fileName}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      <div
+                        className="flex items-center gap-2 max-w-[150px]"
+                        title={doc.user?.email ?? ""}
+                      >
+                        <Avatar className="h-6 w-6">
+                          <AvatarImage
+                            src={doc.user?.avatarUrl ?? undefined}
+                            alt={doc.user?.fullName ?? "User"}
+                          />
+                          <AvatarFallback>
+                            {getInitials(doc.user?.fullName)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="text-xs truncate">
+                          {doc.user?.fullName || "N/A"}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell text-right text-xs text-muted-foreground">
+                      {formatDateTime(doc.createdAt)}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex items-center justify-end gap-1">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-muted-foreground hover:text-primary"
+                              onClick={() => handlePreviewClick(doc)}
+                              aria-label="Preview"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Preview</p>
+                          </TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-muted-foreground hover:text-primary"
+                              asChild
+                            >
+                              <a
+                                href={doc.documentUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Mở/Tải file"
+                              >
+                                <ExternalLink className="h-4 w-4" />
+                              </a>
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p>Open/Download file</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+        <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
+          <DialogContent className="max-w-3xl h-[80vh] flex flex-col p-0 gap-0">
+            {previewDocument && (
+              <>
+                <DialogHeader className="p-4 border-b bg-muted/50">
+                  <DialogTitle className="flex items-center gap-2 text-lg">
+                    <FileText className="h-5 w-5" /> {previewDocument.fileName}
+                  </DialogTitle>
+                </DialogHeader>
+                <div className="flex-grow p-0 m-0 overflow-hidden">
+                  <iframe
+                    src={`https://docs.google.com/viewer?url=${encodeURIComponent(
+                      previewDocument.documentUrl
+                    )}&embedded=true`}
+                    className="w-full h-full border-none"
+                    title={`Preview of ${previewDocument.fileName}`}
+                  ></iframe>
+                </div>
+              </>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
-    </div>
+    </TooltipProvider>
   );
 }
