@@ -31,7 +31,7 @@ async function getDocumentById(documentId: string) {
   const document = await prisma.document.findUnique({
     where: { id: documentId },
     include: {
-      user: {
+      author: {
         select: { id: true, fullName: true, email: true, avatarUrl: true },
       },
     },
@@ -53,7 +53,7 @@ async function getAllDocuments(userId: string | null) {
       userId: userId || undefined,
     },
     include: {
-      user: {
+      author: {
         select: { id: true, fullName: true, email: true, avatarUrl: true },
       },
     },

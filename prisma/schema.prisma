@@ -49,6 +49,7 @@ model Schedule {
   createdAt      DateTime     @default(now())
   note           String?
   tutorStudentId String
+  meetingUrl     String?
   tutorStudent   TutorStudent @relation(fields: [tutorStudentId], references: [id], onDelete: Cascade)
 
   @@unique([tutorStudentId, startTime, endTime])
@@ -79,7 +80,7 @@ model Document {
   fileName    String
   documentUrl String
   createdAt   DateTime @default(now())
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  author      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Blog {
