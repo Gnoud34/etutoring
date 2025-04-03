@@ -1,5 +1,3 @@
-// File: app/api/me/route.ts
-
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { PrismaClient } from "@prisma/client";
