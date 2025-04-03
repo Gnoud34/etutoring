@@ -34,6 +34,7 @@ CREATE TABLE "Schedule" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "note" TEXT,
     "tutorStudentId" TEXT NOT NULL,
+    "meetingUrl" TEXT,
 
     CONSTRAINT "Schedule_pkey" PRIMARY KEY ("id")
 );
