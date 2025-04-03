@@ -30,12 +30,10 @@ export async function GET(request: NextRequest) {
 async function getDocumentById(documentId: string) {
   const document = await prisma.document.findUnique({
     where: { id: documentId },
-    select: {
-      id: true,
-      userId: true,
-      fileName: true,
-      documentUrl: true,
-      createdAt: true,
+    include: {
+      user: {
+        select: { id: true, fullName: true, email: true, avatarUrl: true },
+      },
     },
   });
 
@@ -54,12 +52,10 @@ async function getAllDocuments(userId: string | null) {
     where: {
       userId: userId || undefined,
     },
-    select: {
-      id: true,
-      userId: true,
-      fileName: true,
-      documentUrl: true,
-      createdAt: true,
+    include: {
+      user: {
+        select: { id: true, fullName: true, email: true, avatarUrl: true },
+      },
     },
     orderBy: { createdAt: "desc" },
   });
