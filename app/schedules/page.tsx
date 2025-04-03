@@ -55,7 +55,7 @@ export default function ScheduleList() {
               <td>{schedule.tutorStudent.Tutor.fullName} ({schedule.tutorStudent.Tutor.email})</td>
               <td>{new Date(schedule.startTime).toLocaleString()}</td>
               <td>{new Date(schedule.endTime).toLocaleString()}</td>
-              <td>{schedule.attendance ? "✔" : "❌"}</td>
+              <td>{schedule.attendance ? "attend" : "absent"}</td>
               <td>{schedule.note || "N/A"}</td>
             </tr>
           ))}
