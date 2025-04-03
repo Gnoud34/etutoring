@@ -1,7 +1,16 @@
-'use client'
+"use client";
 
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
+
+interface Schedule {
+  id: string;
+  startTime: string;
+  endTime: string;
+  attendance: boolean | null;
+  note: string | null;
+  tutorName: string; // Thêm trường để hiển thị tên tutor
+}
 
 interface Student {
   fullName: string;
@@ -9,28 +18,29 @@ interface Student {
   dateOfBirth: string | null;
   phoneNumber: string | null;
   address: string | null;
+  schedules: Schedule[];
 }
 
 export default function StudentDetailPage() {
-  const { id } = useParams(); 
+  const { id } = useParams();
   const [student, setStudent] = useState<Student | null>(null);
 
   useEffect(() => {
     async function fetchStudent() {
-      if (!id) return; 
+      if (!id) return;
 
       try {
-        const response = await fetch(`/api/students/${id}`); // Đúng URL API
+        const response = await fetch(`/api/students/${id}`);
         if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
         const data = await response.json();
         setStudent(data);
       } catch (error) {
-        console.error("Failed to load tutor info", error);
-    }
+        console.error("Failed to load student info", error);
+      }
     }
 
     fetchStudent();
-  }, [id]); // Theo dõi thay đổi của ID
+  }, [id]);
 
   if (!student) return <div>Loading student info...</div>;
 
@@ -42,6 +52,22 @@ export default function StudentDetailPage() {
       <p>Date of Birth: {student.dateOfBirth}</p>
       <p>Phone: {student.phoneNumber}</p>
       <p>Address: {student.address}</p>
+
+      <h2>Schedules</h2>
+      {student.schedules.length > 0 ? (
+        <ul>
+          {student.schedules.map((schedule) => (
+            <li key={schedule.id}>
+              <p><strong>Tutor:</strong> {schedule.tutorName}</p> {/* Hiển thị tên tutor */}
+              {new Date(schedule.startTime).toLocaleString()} - {new Date(schedule.endTime).toLocaleString()}
+              <p><strong>Attendance:</strong> {schedule.attendance ? "Yes" : "No"}</p>
+              <p><strong>Note:</strong> {schedule.note || "No notes"}</p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No schedules found for this student.</p>
+      )}
     </div>
   );
 }

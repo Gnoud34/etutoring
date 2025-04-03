@@ -1,14 +1,13 @@
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 
-
-
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
     try {
         const { id } = await params;
         if (!id) {
-            return NextResponse.json({ error: "Missing turtor ID" }, { status: 400 });
+            return NextResponse.json({ error: "Missing tutor ID" }, { status: 400 });
         }
+
         console.log("Fetching tutor with ID: ", id);
 
         const tutor = await prisma.user.findUnique({
@@ -31,19 +30,25 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
                                 fullName: true,
                                 email: true,
                             }
+                        },
+                        Schedule: {
+                            select: {
+                                id: true,
+                                startTime: true,
+                                endTime: true,
+                                attendance: true,
+                                note: true,
+                            }
                         }
                     }
                 }
             },
         });
-
-        console.log("Tutor: ", tutor);
+        
 
         if (!tutor) {
-            return NextResponse.json({ error: 'Tutor not found' }, { status: 404 });
+            return NextResponse.json({ error: "Tutor not found" }, { status: 404 });
         }
-
-
 
         return NextResponse.json({
             ...tutor,
@@ -53,22 +58,18 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
                 fullName: ts.Student.fullName,
                 email: ts.Student.email,
             })),
+            schedules: tutor.students.flatMap(ts => ts.Schedule.map(sch => ({
+                id: sch.id,
+                startTime: sch.startTime.toISOString(),
+                endTime: sch.endTime.toISOString(),
+                attendance: sch.attendance,
+                note: sch.note
+            }))),
             dateOfBirth: tutor.dateOfBirth ? tutor.dateOfBirth.toISOString().split("T")[0] : null,
         });
 
     } catch (error) {
         console.error("Database error:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
-
-    }
-}
-
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
-    try {
-        await prisma.course.delete({ where: { id: params.id } });
-        return NextResponse.json({ message: "Delete succesful" });
-    } catch (error) {
-        console.error("Internal Server Error:", error);
-        return NextResponse.json({ error: "Error delete course" }, { status: 500 });
     }
 }

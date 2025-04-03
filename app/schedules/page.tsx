@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 interface Schedule {
   id: string;
@@ -15,17 +16,27 @@ interface Schedule {
 
 export default function ScheduleList() {
   const [schedules, setSchedules] = useState<Schedule[]>([]);
+  const searchParams = useSearchParams();
+  const tutorId = searchParams.get("tutorId");
+  const studentId = searchParams.get("studentId");
 
   useEffect(() => {
-    fetch("/api/schedules")
+    let url = "/api/schedules";
+    if (tutorId) url += `?tutorId=${tutorId}`;
+    if (studentId) url += `?studentId=${studentId}`;
+
+    fetch(url)
       .then((res) => res.json())
       .then((data) => setSchedules(data.schedules))
       .catch((error) => console.error("Error loading schedules:", error));
-  }, []);
+  }, [tutorId, studentId]);
 
   return (
     <div>
       <h1>Schedule List</h1>
+      {tutorId && <p>Showing schedules for Tutor ID: {tutorId}</p>}
+      {studentId && <p>Showing schedules for Student ID: {studentId}</p>}
+      
       <table >
         <thead>
           <tr>
