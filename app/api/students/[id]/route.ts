@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import {prisma} from "@/lib/prisma";
 
 // Lấy thông tin sinh viên theo ID
