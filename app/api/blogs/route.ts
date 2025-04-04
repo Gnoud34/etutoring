@@ -16,7 +16,19 @@ export async function GET(request: NextRequest) {
             select: { id: true, fullName: true, email: true, avatarUrl: true },
           },
           Comment: {
-            orderBy: { createdAt: "desc" },
+            include: {
+              author: {
+                select: {
+                  id: true,
+                  fullName: true,
+                  avatarUrl: true,
+                  role: true, 
+                },
+              },
+            },
+            orderBy: {
+              createdAt: "desc", 
+            },
           },
         },
       });
