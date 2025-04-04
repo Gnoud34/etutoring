@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Footer from "@/components/client/Footer"; // Đảm bảo đường dẫn đúng
-import { ThemeProvider } from "@/components/client/Theme-Provider"; // Đảm bảo đường dẫn đúng
-import Navbar from "@/components/client/Navbar"; // Đảm bảo đường dẫn đúng
-import { ChatProvider } from '@/components/chat/ChatProvider'; // Đường dẫn này quan trọng
+import Footer from "@/components/client/Footer";
+import { ThemeProvider } from "@/components/client/Theme-Provider";
+import Navbar from "@/components/client/Navbar";
+import { ChatProvider } from '@/components/chat/ChatProvider'; 
+import { Toaster } from "@/components/ui/sonner";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -43,6 +44,7 @@ export default function RootLayout({
               <main className="flex-grow">{children}</main>
               <Footer />
             </div>
+            <Toaster richColors position="bottom-right" />
           </ThemeProvider>
         </ChatProvider>
       </body>
