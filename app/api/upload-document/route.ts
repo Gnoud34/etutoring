@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { v4 as uuidv4 } from 'uuid';
@@ -57,8 +56,8 @@ export async function POST(req: NextRequest) {
     ];
     const maxSize = 50 * 1024 * 1024; // 50MB
     console.log(`[UPLOAD_DEBUG] Validating file: ${file.name}, size: ${file.size}, type: ${file.type}`);
-    if (!allowedTypes.includes(file.type)) { /* ... */ return NextResponse.json({ message: `Invalid file type` }, { status: 400 }); }
-    if (file.size > maxSize) { /* ... */ return NextResponse.json({ message: `File size is too large` }, { status: 413 }); }
+    if (!allowedTypes.includes(file.type)) { return NextResponse.json({ message: `Invalid file type` }, { status: 400 }); }
+    if (file.size > maxSize) {return NextResponse.json({ message: `File size is too large` }, { status: 413 }); }
     // --- ---
 
     const originalFileName = file.name; 

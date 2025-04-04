@@ -48,7 +48,7 @@ const navItems = [
   { href: "/schedules", label: "Schedules", icon: Calendar },
   { href: "/documents", label: "Documents", icon: FileText },
   { href: "/blogs", label: "Blogs", icon: BookOpen },
-  { href: "/messages", label: "Messages", icon: MessageSquare },
+  { href: "/chat", label: "Chat", icon: MessageSquare },
 ];
 
 type User = {

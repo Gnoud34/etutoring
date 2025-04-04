@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { sendTutorStudentUpdateEmail } from "@/lib/emails/sendTutorStudentUpdateEmail";
 
 
 export async function GET() {
@@ -46,12 +47,11 @@ export async function PUT(req: Request) {
     try {
         const { updates } = await req.json();
 
-        // Kiểm tra và ép kiểu cho dữ liệu 'updates' là một đối tượng với key là tutorStudentId và value là string
+        // Validate 'updates' format
         if (typeof updates !== 'object' || updates === null) {
             return NextResponse.json({ error: 'Invalid data format' }, { status: 400 });
         }
 
-        // Kiểm tra từng tutor-student trước khi cập nhật
         const updatePromises = Object.entries(updates).map(async ([tutorStudentId, newTutorId]) => {
             if (typeof tutorStudentId !== 'string' || typeof newTutorId !== 'string') {
                 return { error: 'Invalid tutorStudentId or tutorId format' };
@@ -59,24 +59,57 @@ export async function PUT(req: Request) {
 
             const tutorStudent = await prisma.tutorStudent.findUnique({
                 where: { id: tutorStudentId },
+                include: {
+                    Student: {
+                        select: {
+                            fullName: true,
+                            email: true,
+                        }
+                    }
+                }
             });
 
             if (!tutorStudent) {
                 return { error: `TutorStudent with id ${tutorStudentId} not found` };
             }
 
-            // Cập nhật tutor-student
+            const newTutor = await prisma.user.findUnique({
+                where: { id: newTutorId },
+                select: {
+                    fullName: true,
+                    email: true,
+                }
+            })
+
+            if (!newTutor) {
+                return { error: `Tutor with id ${newTutorId} not found` };
+            }
+
+            // Update the tutor-student relationship
             await prisma.tutorStudent.update({
                 where: { id: tutorStudentId },
                 data: { tutorId: newTutorId },
             });
+
+            try {
+                // Send notification email to affected parties
+                await sendTutorStudentUpdateEmail({
+                    tutorName: newTutor.fullName,
+                    studentName: tutorStudent.Student.fullName,
+                    email: tutorStudent.Student.email,
+                });
+                console.log("Email sent successfully!");
+            } catch (error) {
+                console.error("Error sending email:", error);
+                return { error: `Failed to send email for ${tutorStudent.Student.fullName}` };
+            }
 
             return { success: true };
         });
 
         const results = await Promise.all(updatePromises);
 
-        // Kiểm tra xem có lỗi trong quá trình cập nhật không
+        // Check for errors during updates
         const errors = results.filter(result => result.error);
         if (errors.length > 0) {
             return NextResponse.json({ error: errors }, { status: 400 });

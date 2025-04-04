@@ -6,6 +6,7 @@ import StudentsTable from "@/components/client/Student-Table";
 
 interface Student {
     id: string;
+    
     fullName: string;
     phoneNumber: string;
     email: string;

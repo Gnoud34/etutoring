@@ -1,5 +1,3 @@
-// File: app/api/me/route.ts
-
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { PrismaClient } from "@prisma/client";
@@ -30,7 +28,6 @@ export async function GET() {
     const token = tokenCookie.value;
 
     let payload: JwtPayload;
-    // Khối try...catch này QUAN TRỌNG để xử lý token không hợp lệ/hết hạn -> trả về 401
     try {
       payload = jwt.verify(token, JWT_SECRET as string) as JwtPayload;
     } catch {
@@ -55,14 +52,12 @@ export async function GET() {
     });
 
     if (!user) {
-      // Không log lỗi ở đây nữa, nhưng vẫn bắt lỗi và trả về 401
       return NextResponse.json(
         { message: "Người dùng không tồn tại." },
         { status: 401 }
       );
     }
 
-    // Trả về thành công nếu mọi thứ ổn
     return NextResponse.json(user, { status: 200 });
   } catch {
     return NextResponse.json(
@@ -70,7 +65,6 @@ export async function GET() {
       { status: 500 }
     );
   } finally {
-    // Bỏ .catch() ở đây theo yêu cầu, lỗi disconnect (nếu có) sẽ không được log
     await prisma.$disconnect();
   }
 }
