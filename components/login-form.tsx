@@ -1,8 +1,8 @@
-'use client' 
+// components/login-form.tsx
+'use client'
 import { useState } from 'react';
-import { useRouter } from 'next/navigation'; 
-import { cn } from "@/lib/utils"; 
-import { Button } from "@/components/ui/button"; 
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -12,14 +12,13 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [isLoading, setIsLoading] = useState(false); 
+  const [isLoading, setIsLoading] = useState(false);
 
-  const router = useRouter(); 
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault(); 
-    setError(''); 
-    setIsLoading(true); 
+    e.preventDefault();
+    setError('');
+    setIsLoading(true);
 
     try {
       const response = await fetch('/api/auth/login', { 
@@ -31,9 +30,9 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
       });
 
       if (response.ok) {
-        console.log('Login successful');
-        router.push('/'); 
-        router.refresh(); 
+        console.log('Login successful. Reloading page to home...');
+        window.location.href = '/';
+        return; 
       } else {
         const data = await response.json();
         setError(data.message || 'Đăng nhập thất bại. Vui lòng thử lại.');
@@ -42,11 +41,13 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
       console.error('Login error:', err);
       setError('Đã xảy ra lỗi trong quá trình đăng nhập.');
     } finally {
-      setIsLoading(false); 
+       if(!response?.ok) { 
+             setIsLoading(false);
+        }
     }
   };
 
-  // Render form
+  // Phần render form giữ nguyên
   return (
     <form onSubmit={handleSubmit} className={cn("flex flex-col gap-6", className)} {...props}>
       <div className="flex flex-col items-center gap-2 text-center">
@@ -64,7 +65,7 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
             placeholder="ví dụ: user1 hoặc example@mail.com"
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
-            required 
+            required
             disabled={isLoading}
           />
         </div>
@@ -75,7 +76,7 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            required 
+            required
             disabled={isLoading}
           />
         </div>

@@ -1,29 +1,39 @@
+// app/documents/page.tsx
 "use client";
-import { useEffect, useState } from "react";
 
-export default function DocumentPage() {
-  const [documents, setDocuments] = useState([]);
-  const [loading, setLoading] = useState(true);
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader,  } from "@/components/ui/card";
+import { PlusCircle } from "lucide-react";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
-  useEffect(() => {
-    fetch("/api/documents")
-      .then((res) => res.json())
-      .then((data) => {
-        setDocuments(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Error fetching blogs:", err);
-        setLoading(false);
-      });
-  }, []);
+import DocumentTable from "@/components/client/Document-Table";
 
-  if (loading) return <p>Loading...</p>;
+export default function DocumentsPage() {
 
   return (
-    <div>
-      <h1>Documents</h1>
-      <pre>{JSON.stringify(documents, null, 2)}</pre>
-    </div>
+    <TooltipProvider delayDuration={100}>
+      <div className="container mx-auto p-4 lg:p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+          <h1 className="text-2xl lg:text-3xl font-semibold">
+            Documents
+          </h1>
+          <Button asChild>
+            <Link href="/documents/upload">
+              <PlusCircle className="mr-2 h-4 w-4" /> Upload documents
+            </Link>
+          </Button>
+        </div>
+
+        <Card className="shadow-md">
+          <CardHeader>
+          </CardHeader>
+          <CardContent>
+            <DocumentTable />
+          </CardContent>
+        </Card>
+
+      </div>
+    </TooltipProvider>
   );
 }

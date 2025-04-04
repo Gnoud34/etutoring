@@ -1,11 +1,11 @@
-import {NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
 export async function POST() {
-  console.log("Logout API called"); 
+  console.log("Logout API called");
 
   try {
     const cookieStore = cookies();
@@ -16,7 +16,7 @@ export async function POST() {
       return NextResponse.json(
         { message: "Không tìm thấy phiên đăng nhập." },
         { status: 200 }
-      ); 
+      );
     }
 
     const token = tokenCookie.value;
@@ -39,19 +39,15 @@ export async function POST() {
       console.error("Logout: Error deleting session from DB:", dbError);
     }
 
-    (
-      await 
-      cookieStore
-    ).set("session_token", "", {
+    (await cookieStore).set("session_token", "", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      expires: new Date(0), 
+      expires: new Date(0),
       path: "/",
     });
 
     console.log("Logout: Instructed browser to clear session cookie.");
 
-    // 5. Trả về response thành công
     return NextResponse.json(
       { message: "Đăng xuất thành công." },
       { status: 200 }
@@ -63,7 +59,6 @@ export async function POST() {
       { status: 500 }
     );
   } finally {
-    // Luôn đóng kết nối Prisma
     await prisma
       .$disconnect()
       .catch((e) =>

@@ -15,6 +15,10 @@ export async function GET(request: NextRequest) {
           avatarUrl: true,
           role: true,
           email: true,
+          createdAt: true,
+          phoneNumber: true,
+          address: true,
+          dateOfBirth: true,
         },
       });
 
@@ -31,6 +35,10 @@ export async function GET(request: NextRequest) {
           avatarUrl: true,
           role: true,
           email: true,
+          createdAt: true,
+          phoneNumber: true,
+          address: true,
+          dateOfBirth: true,
         },
       });
       return NextResponse.json({ users });
