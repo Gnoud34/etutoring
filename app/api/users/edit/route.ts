@@ -32,22 +32,22 @@ const updateProfileSchema = z
   .object({
     fullName: z
       .string()
-      .min(1, "Họ tên không được để trống")
+      .min(1, "Full name cannot be empty")
       .max(191)
       .optional(),
-    email: z.string().email("Email không hợp lệ").max(191).optional(),
+    email: z.string().email("Email invalid").max(191).optional(),
     gender: z.string().max(50).optional().nullable(),
     dateOfBirth: z.preprocess((arg) => {
       if (!arg || typeof arg !== "string") return arg;
       const date = new Date(arg);
       return !isNaN(date.getTime()) ? date : arg;
-    }, z.date({ invalid_type_error: "Ngày sinh không hợp lệ" }).optional().nullable()),
+    }, z.date({ invalid_type_error: "Date of birth invalid" }).optional().nullable()),
     phoneNumber: z.string().max(20).optional().nullable(),
     address: z.string().max(255).optional().nullable(),
   })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
-    message: "Cần cung cấp ít nhất một trường để cập nhật.",
+    message: "Need at least 1 field to edit.",
   });
 
 export async function POST(request: NextRequest) {
@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
 
   const userId = await getVerifiedUserIdFromCookie();
   if (!userId) {
-    return NextResponse.json({ message: "Yêu cầu xác thực." }, { status: 401 });
+    return NextResponse.json({ message: "Authentication required." }, { status: 401 });
   }
 
   let validatedData;
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
       );
       return NextResponse.json(
         {
-          message: "Dữ liệu không hợp lệ.",
+          message: "Invalid data.",
           errors: validationResult.error.flatten().fieldErrors,
         },
         { status: 400 }
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("[API User Edit] Error parsing request body:", error);
     return NextResponse.json(
-      { message: "Request body không hợp lệ." },
+      { message: "Request body invalid." },
       { status: 400 }
     );
   }
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
       });
       if (existingUserWithEmail) {
         return NextResponse.json(
-          { message: "Email này đã được sử dụng bởi tài khoản khác." },
+          { message: "Email has been used." },
           { status: 409 }
         );
       }
@@ -143,7 +143,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error(`[API User Edit POST] Error updating user ${userId}:`, error);
     return NextResponse.json(
-      { message: "Đã xảy ra lỗi khi cập nhật thông tin." },
+      { message: "Internal server error." },
       { status: 500 }
     );
   } finally {

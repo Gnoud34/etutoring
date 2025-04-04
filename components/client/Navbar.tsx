@@ -268,7 +268,7 @@ export default function Navbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button className="hidden sm:flex" variant="outline" size="sm" onClick={() => router.push("/login")}>
+              <Button className="hidden sm:flex bg-primary text-white" variant="outline" size="sm" onClick={() => router.push("/login")}>
                 Login
               </Button>
             )}

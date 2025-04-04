@@ -173,10 +173,10 @@ export default function DocumentTable() {
                 <TableHead className="hidden lg:table-cell">
                   Author
                 </TableHead>
-                <TableHead className="hidden sm:table-cell text-right">
+                <TableHead className="hidden sm:table-cell text-center">
                   Upload date
                 </TableHead>
-                <TableHead className="text-right w-[80px]">Actions</TableHead>
+                <TableHead className="text-center w-[80px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -252,10 +252,10 @@ export default function DocumentTable() {
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell className="hidden sm:table-cell text-right text-xs text-muted-foreground">
+                    <TableCell className="hidden sm:table-cell text-center text-xs text-muted-foreground">
                       {formatDateTime(doc.createdAt)}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-center">
                       <div className="flex items-center justify-end gap-1">
                         <Tooltip>
                           <TooltipTrigger asChild>
