@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
+import { DialogTitle } from "@/components/ui/dialog";
 import {
   CommandDialog,
   CommandEmpty,
@@ -8,29 +9,32 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/ui/command"; // Import từ Shadcn/UI
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"; // Import từ Shadcn/UI
-import { useChatContext } from '@/components/chat/ChatProvider'; // Lấy thông tin user hiện tại
+} from "@/components/ui/command";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useChatContext } from "@/components/chat/ChatProvider";
 
-// Định nghĩa kiểu User trả về từ API /api/users
 interface ApiUser {
   id: string;
   fullName: string | null;
   avatarUrl?: string | null;
-  email?: string; // Thêm các trường khác nếu cần hiển thị
+  email?: string;
 }
 
 interface UserSelectionProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSelectUser: (user: ApiUser) => void; // Callback khi chọn user
+  onSelectUser: (user: ApiUser) => void;
 }
 
-export function UserSelection({ open, onOpenChange, onSelectUser }: UserSelectionProps) {
+export function UserSelection({
+  open,
+  onOpenChange,
+  onSelectUser,
+}: UserSelectionProps) {
   const [users, setUsers] = useState<ApiUser[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { currentUser } = useChatContext(); // Lấy user đang đăng nhập để loại trừ
+  const { currentUser } = useChatContext();
 
   useEffect(() => {
     if (open) {
@@ -38,25 +42,27 @@ export function UserSelection({ open, onOpenChange, onSelectUser }: UserSelectio
         setLoading(true);
         setError(null);
         try {
-          const response = await fetch('/api/users'); // Gọi API lấy tất cả user
+          const response = await fetch("/api/users");
           if (!response.ok) {
-             const errData = await response.json().catch(()=>({}));
-            throw new Error(errData.error || `Failed to fetch users (${response.status})`);
+            const errData = await response.json().catch(() => ({}));
+            throw new Error(
+              errData.error || `Failed to fetch users (${response.status})`
+            );
           }
           const data = await response.json();
 
           if (!data || !Array.isArray(data.users)) {
-             throw new Error("Invalid user data format from API.");
+            throw new Error("Invalid user data format from API.");
           }
 
-          // Lọc bỏ user hiện tại khỏi danh sách
           const filteredUsers = currentUser
             ? data.users.filter((user: ApiUser) => user.id !== currentUser.id)
-            : data.users; // Nếu chưa có currentUser thì hiển thị hết (nên có)
+            : data.users;
 
           setUsers(filteredUsers);
         } catch (err) {
-          const msg = err instanceof Error ? err.message : "Could not load users.";
+          const msg =
+            err instanceof Error ? err.message : "Could not load users.";
           console.error("Error fetching users for chat:", msg);
           setError(msg);
         } finally {
@@ -65,37 +71,53 @@ export function UserSelection({ open, onOpenChange, onSelectUser }: UserSelectio
       };
       fetchUsers();
     }
-  }, [open, currentUser]); // Fetch lại nếu mở dialog hoặc user thay đổi
+  }, [open, currentUser]);
 
   const handleSelect = (user: ApiUser) => {
     onSelectUser(user);
-    onOpenChange(false); // Tự động đóng dialog sau khi chọn
+    onOpenChange(false);
   };
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>
+      <DialogTitle className="text-lg font-semibold p-4 pb-2 border-b text-foreground">
+        Start new chat
+      </DialogTitle>
       <CommandInput placeholder="Tìm kiếm người dùng..." />
       <CommandList>
-        {loading && <CommandEmpty>Đang tải danh sách...</CommandEmpty>}
-        {!loading && error && <CommandEmpty className='text-red-500'>Lỗi: {error}</CommandEmpty>}
-        {!loading && !error && users.length === 0 && <CommandEmpty>Không tìm thấy người dùng nào.</CommandEmpty>}
+        {loading && <CommandEmpty>Loading user list...</CommandEmpty>}
+        {!loading && error && (
+          <CommandEmpty className="text-red-500">Error: {error}</CommandEmpty>
+        )}
+        {!loading && !error && users.length === 0 && (
+          <CommandEmpty>No user found.</CommandEmpty>
+        )}
         {!loading && !error && (
-           <CommandGroup heading="Gợi ý">
+          <CommandGroup heading="Gợi ý">
             {users.map((user) => (
               <CommandItem
                 key={user.id}
-                value={`${user.fullName || ''} ${user.email || ''} ${user.id}`} // Giá trị để tìm kiếm
+                value={`${user.fullName || ""} ${user.email || ""} ${user.id}`}
                 onSelect={() => handleSelect(user)}
                 className="flex items-center space-x-2 cursor-pointer"
               >
                 <Avatar className="h-6 w-6">
-                  <AvatarImage src={user.avatarUrl || undefined} alt={user.fullName || user.id} />
+                  <AvatarImage
+                    src={user.avatarUrl || undefined}
+                    alt={user.fullName || user.id}
+                  />
                   <AvatarFallback>
                     {(user.fullName || "?").charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                <span className="truncate">{user.fullName || `User ${user.id.substring(0, 6)}`}</span>
-                {user.email && <span className='text-xs text-muted-foreground truncate ml-auto'>{user.email}</span>}
+                <span className="truncate">
+                  {user.fullName || `User ${user.id.substring(0, 6)}`}
+                </span>
+                {user.email && (
+                  <span className="text-xs text-muted-foreground truncate ml-auto">
+                    {user.email}
+                  </span>
+                )}
               </CommandItem>
             ))}
           </CommandGroup>
