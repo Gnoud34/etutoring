@@ -5,7 +5,7 @@ import React, {
   useEffect,
   useContext,
   createContext,
-  ReactNode,
+  type ReactNode,
 } from "react";
 import { StreamChat } from "stream-chat";
 import { Chat } from "stream-chat-react";
@@ -42,6 +42,7 @@ export const ChatProvider = ({ children }: ChatProviderProps) => {
   const [isConnecting, setIsConnecting] = useState(true);
   const apiKey = process.env.NEXT_PUBLIC_STREAM_API_KEY;
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (!apiKey) {
       console.error(
