@@ -5,35 +5,61 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import {
-  BookOpen, Calendar, FileText, LayoutDashboard, Loader2, LogOut, Menu, MessageSquare,
-  Moon, Settings, Sun, User as UserIcon, UserCheck, Users
+  BookOpen,
+  Calendar,
+  FileText,
+  LayoutDashboard,
+  Loader2,
+  LogOut,
+  Menu,
+  MessageSquare,
+  Moon,
+  Settings,
+  Sun,
+  User as UserIcon,
+  UserCheck,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
-  NavigationMenu, NavigationMenuItem, NavigationMenuLink,
-  NavigationMenuList, navigationMenuTriggerStyle
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
-  DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+  SheetFooter,
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 
 const navItems = [
-    { href: "/", label: "Home", icon: LayoutDashboard },
-    { href: "/students", label: "Students", icon: Users },
-    { href: "/tutors", label: "Tutors", icon: UserCheck },
-    { href: "/schedules", label: "Schedules", icon: Calendar },
-    { href: "/documents", label: "Documents", icon: FileText },
-    { href: "/blogs", label: "Blogs", icon: BookOpen },
-    { href: "/chat", label: "Chat", icon: MessageSquare },
+  { href: "/", label: "Home", icon: LayoutDashboard },
+  { href: "/students", label: "Students", icon: Users },
+  { href: "/tutors", label: "Tutors", icon: UserCheck },
+  { href: "/schedules", label: "Schedules", icon: Calendar },
+  { href: "/documents", label: "Documents", icon: FileText },
+  { href: "/blogs", label: "Blogs", icon: BookOpen },
+  { href: "/chat", label: "Chat", icon: MessageSquare },
 ];
 
 type User = {
@@ -46,7 +72,14 @@ type User = {
 };
 
 const getInitials = (name?: string) => {
-  return name?.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase() || "??";
+  return (
+    name
+      ?.split(" ")
+      .map((n) => n[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "??"
+  );
 };
 
 export default function Navbar() {
@@ -98,18 +131,26 @@ export default function Navbar() {
     } catch (error) {
       console.error("Logout request error:", error);
     } finally {
-        setUser(null);
-        window.location.href = '/login';
+      setUser(null);
+      window.location.href = "/login";
     }
   };
 
-  const MobileNavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  const MobileNavLink = ({
+    href,
+    children,
+  }: {
+    href: string;
+    children: React.ReactNode;
+  }) => (
     <SheetClose asChild>
       <Link
         href={href}
         className={cn(
           "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-          pathname === href ? "bg-muted text-primary font-semibold" : "text-muted-foreground hover:bg-muted/50 hover:text-primary"
+          pathname === href
+            ? "bg-muted text-primary font-semibold"
+            : "text-muted-foreground hover:bg-muted/10 hover:text-primary"
         )}
       >
         {children}
@@ -118,13 +159,13 @@ export default function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/35 backdrop-blur supports-[backdrop-filter]:bg-background/20">
       <div className="flex h-14 w-full items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3 md:gap-4">
           <div className="lg:hidden">
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Mở menu">
+                <Button variant="ghost" size="icon" aria-label="Open menu">
                   <Menu className="h-5 w-5" />
                 </Button>
               </SheetTrigger>
@@ -133,14 +174,29 @@ export default function Navbar() {
                   <SheetTitle className="text-left">
                     <Link href="/" className="inline-block">
                       <div className="relative h-8 w-20">
-                        <Image src="/logo.png" alt="Logo" fill sizes="80px" className="object-contain dark:hidden" priority/>
-                        <Image src="/logo-white.png" alt="Logo" fill sizes="80px" className="hidden object-contain dark:block" priority/>
+                        <Image
+                          src="/logo.png"
+                          alt="Logo"
+                          fill
+                          sizes="80px"
+                          className="object-contain dark:hidden"
+                          priority
+                        />
+                        <Image
+                          src="/logo-white.png"
+                          alt="Logo"
+                          fill
+                          sizes="80px"
+                          className="hidden object-contain dark:block"
+                          priority
+                        />
                       </div>
                     </Link>
                   </SheetTitle>
                 </SheetHeader>
                 <nav className="flex flex-col gap-1 p-2 flex-grow">
                   {navItems.map((item) => (
+                    // biome-ignore lint/style/useTemplate: <explanation>
                     <MobileNavLink key={"mobile-" + item.href} href={item.href}>
                       <item.icon className="h-4 w-4" />
                       {item.label}
@@ -159,15 +215,30 @@ export default function Navbar() {
                         <Settings className="mr-2 h-4 w-4" /> Settings
                       </MobileNavLink>
                       <SheetClose asChild>
-                        <Button variant="ghost" onClick={handleLogout} disabled={isLoggingOut} className="w-full h-auto justify-start text-sm text-destructive hover:text-destructive px-3 py-2">
-                          {isLoggingOut ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogOut className="mr-2 h-4 w-4" />}
-                          <span>{isLoggingOut ? "Logging out..." : "Logout"}</span>
+                        <Button
+                          variant="ghost"
+                          onClick={handleLogout}
+                          disabled={isLoggingOut}
+                          className="w-full h-auto justify-start text-sm text-destructive hover:text-destructive px-3 py-2"
+                        >
+                          {isLoggingOut ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          ) : (
+                            <LogOut className="mr-2 h-4 w-4" />
+                          )}
+                          <span>
+                            {isLoggingOut ? "Logging out..." : "Logout"}
+                          </span>
                         </Button>
                       </SheetClose>
                     </div>
                   ) : (
                     <SheetClose asChild>
-                      <Button className="w-full" variant="outline" onClick={() => router.push("/login")}>
+                      <Button
+                        className="w-full"
+                        variant="outline"
+                        onClick={() => router.push("/login")}
+                      >
                         Login
                       </Button>
                     </SheetClose>
@@ -179,8 +250,22 @@ export default function Navbar() {
 
           <Link href="/" className="flex items-center shrink-0">
             <div className="relative h-8 w-20">
-              <Image src="/logo.png" alt="Logo" fill sizes="80px" className="object-contain dark:hidden" priority/>
-              <Image src="/logo-white.png" alt="Logo" fill sizes="80px" className="hidden object-contain dark:block" priority/>
+              <Image
+                src="/logo.png"
+                alt="Logo"
+                fill
+                sizes="80px"
+                className="object-contain dark:hidden"
+                priority
+              />
+              <Image
+                src="/logo-white.png"
+                alt="Logo"
+                fill
+                sizes="80px"
+                className="hidden object-contain dark:block"
+                priority
+              />
             </div>
           </Link>
 
@@ -190,7 +275,13 @@ export default function Navbar() {
                 {navItems.map((item) => (
                   <NavigationMenuItem key={item.href}>
                     <Link href={item.href} legacyBehavior passHref>
-                      <NavigationMenuLink active={pathname === item.href} className={cn(navigationMenuTriggerStyle(), "h-9 gap-1.5 px-3 py-2 text-sm")}>
+                      <NavigationMenuLink
+                        active={pathname === item.href}
+                        className={cn(
+                          navigationMenuTriggerStyle(),
+                          "h-9 gap-1.5 px-3 py-2 text-sm"
+                        )}
+                      >
                         <item.icon className="h-4 w-4" />
                         {item.label}
                       </NavigationMenuLink>
@@ -205,21 +296,26 @@ export default function Navbar() {
         <div className="flex items-center gap-3 sm:gap-4">
           <div className="flex items-center gap-2">
             {!mounted ? (
-               <div className="flex items-center justify-center gap-2 h-6 w-[76px]">
-                  <Skeleton className="h-5 w-5" />
-                  <Skeleton className="h-5 w-9 rounded-full" />
-               </div>
+              <div className="flex items-center justify-center gap-2 h-6 w-[76px]">
+                <Skeleton className="h-5 w-5" />
+                <Skeleton className="h-5 w-9 rounded-full" />
+              </div>
             ) : (
               <>
-                {resolvedTheme === 'dark' ? (
-                  <Moon className="h-5 w-5 text-foreground" aria-hidden="true" />
+                {resolvedTheme === "dark" ? (
+                  <Moon
+                    className="h-5 w-5 text-foreground"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <Sun className="h-5 w-5 text-orange-500" aria-hidden="true" />
                 )}
                 <Switch
                   id="theme-switch"
-                  checked={resolvedTheme === 'dark'}
-                  onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')}
+                  checked={resolvedTheme === "dark"}
+                  onCheckedChange={(checked) =>
+                    setTheme(checked ? "dark" : "light")
+                  }
                   aria-label="Chuyển đổi chế độ sáng/tối"
                 />
               </>
@@ -232,10 +328,18 @@ export default function Navbar() {
             ) : user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-8 w-8 rounded-full p-0">
+                  <Button
+                    variant="ghost"
+                    className="relative h-8 w-8 rounded-full p-0"
+                  >
                     <Avatar className="h-8 w-8 border">
-                      <AvatarImage src={user.avatarUrl || undefined} alt={user.fullName || user.email} />
-                      <AvatarFallback>{getInitials(user.fullName)}</AvatarFallback>
+                      <AvatarImage
+                        src={user.avatarUrl || undefined}
+                        alt={user.fullName || user.email}
+                      />
+                      <AvatarFallback>
+                        {getInitials(user.fullName)}
+                      </AvatarFallback>
                     </Avatar>
                   </Button>
                 </DropdownMenuTrigger>
@@ -244,7 +348,11 @@ export default function Navbar() {
                     <div className="flex flex-col space-y-1">
                       <p className="text-sm font-medium leading-none truncate">
                         {user.fullName || user.username || "User"}
-                        {user.role && <span className="ml-1 text-xs font-normal text-muted-foreground">({user.role})</span>}
+                        {user.role && (
+                          <span className="ml-1 text-xs font-bold text-muted-foreground">
+                            ({user.role})
+                          </span>
+                        )}
                       </p>
                       <p className="text-xs leading-none text-muted-foreground truncate">
                         {user.email}
@@ -254,21 +362,40 @@ export default function Navbar() {
                   <DropdownMenuSeparator />
                   <DropdownMenuGroup>
                     <DropdownMenuItem asChild className="cursor-pointer">
-                      <Link href="/profile"><UserIcon className="mr-2 h-4 w-4" />Trang cá nhân</Link>
+                      <Link href="/profile">
+                        <UserIcon className="mr-2 h-4 w-4" />
+                        Profile
+                      </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild className="cursor-pointer">
-                      <Link href="/settings"><Settings className="mr-2 h-4 w-4" />Cài đặt</Link>
+                      <Link href="/settings">
+                        <Settings className="mr-2 h-4 w-4" />
+                        Settings
+                      </Link>
                     </DropdownMenuItem>
                   </DropdownMenuGroup>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout} disabled={isLoggingOut} className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer">
-                    {isLoggingOut ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <LogOut className="mr-2 h-4 w-4" />}
+                  <DropdownMenuItem
+                    onClick={handleLogout}
+                    disabled={isLoggingOut}
+                    className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
+                  >
+                    {isLoggingOut ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <LogOut className="mr-2 h-4 w-4" />
+                    )}
                     <span>{isLoggingOut ? "Logging out..." : "Logout"}</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button className="hidden sm:flex bg-primary text-white" variant="outline" size="sm" onClick={() => router.push("/login")}>
+              <Button
+                className="hidden sm:flex bg-primary text-white"
+                variant="outline"
+                size="sm"
+                onClick={() => router.push("/login")}
+              >
                 Login
               </Button>
             )}

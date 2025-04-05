@@ -63,7 +63,7 @@ const renderDetail = (
 // --- Hàm lấy dữ liệu phía Server ---
 async function getHomepageServerData(): Promise<HomepageData> {
   console.log("\n--- [Homepage Data Fetch] ---");
-  const tokenCookie = cookies().get("session_token");
+  const tokenCookie = (await cookies()).get("session_token");
   const JWT_SECRET = process.env.JWT_SECRET;
   let user: UserData | null = null;
   let role: UserRole = null;

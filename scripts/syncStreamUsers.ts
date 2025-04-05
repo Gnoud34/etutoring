@@ -66,7 +66,7 @@ async function syncUsersToStream() {
 
     // --- THÊM USER VÀO KÊNH NHÓM ---
     if (allUsers.length > 0) { // Chỉ thực hiện nếu có user để thêm
-        const targetChannelId = "2d8990f1-f836-4099-b1f9-2b3009964810";
+        const targetChannelId = "46b3fc3c-7d7a-4a64-aaaa-ac58a1395e3f";
         // !!! KIỂM TRA LẠI CHANNEL TYPE !!!
         const targetChannelType = 'messaging'; // Bạn đang dùng 'messaging', cân nhắc đổi sang 'team'/'community' nếu là nhóm chat chung
         const actingUserId = 'nguyen75'; // <<< SỬ DỤNG ID ADMIN CỦA BẠN
