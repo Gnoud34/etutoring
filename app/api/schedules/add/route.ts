@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+// Không cần date-fns
 
 interface JwtPayload {
   userId: string;
@@ -47,18 +48,13 @@ const slotTimes: { [key: number]: { start: string; end: string } } = {
   8: { start: "19:30", end: "21:00" },
 };
 const HANOI_TIMEZONE_OFFSET = "+07:00";
+const DAILY_API_URL = "https://api.daily.co/v1/rooms";
 
 const addScheduleSchema = z.object({
   date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format (YYYY-MM-DD required)"),
   slot: z.number().int().min(1).max(8, "Slot must be between 1 and 8"),
-  meetingUrl: z
-    .string()
-    .url("Invalid meeting URL")
-    .max(2048)
-    .nullable()
-    .optional(),
   tutorStudentId: z.string().uuid("Invalid tutorStudentId format"),
   note: z.string().max(500).nullable().optional(),
 });
@@ -78,7 +74,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let validatedData: z.infer<typeof addScheduleSchema>;
+  let validatedData: Omit<z.infer<typeof addScheduleSchema>, "meetingUrl">;
   try {
     const body = await request.json();
     const validationResult = addScheduleSchema.safeParse(body);
@@ -116,7 +112,68 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const nbfTimestamp = Math.floor(startTime.getTime() / 1000);
+  const expiryTimestamp = Math.floor(endTime.getTime() / 1000); // <<< SỬA Ở ĐÂY: Dùng endTime trực tiếp
+
+  const DAILY_API_KEY = process.env.DAILY_API_KEY;
+  if (!DAILY_API_KEY) {
+    console.error(
+      "[API Schedule Add] DAILY_API_KEY environment variable is not set."
+    );
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Server configuration error (Daily API Key).",
+      },
+      { status: 500 }
+    );
+  }
+
+  let dailyMeetUrl: string | null = null;
+
   try {
+    const dailyRequestBody = {
+      privacy: "public",
+      properties: {
+        nbf: nbfTimestamp,
+        exp: expiryTimestamp, // <<< Sử dụng expiry đã sửa
+        enable_chat: true,
+        enable_advanced_chat: true,
+        enable_emoji_reactions: true,
+        enable_noise_cancellation_ui: true,
+        enable_recording: "local",
+      },
+    };
+
+    const dailyResponse = await fetch(DAILY_API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${DAILY_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(dailyRequestBody),
+    });
+
+    const dailyData = await dailyResponse.json();
+
+    if (!dailyResponse.ok) {
+      console.error("Daily API Error Response:", dailyData);
+      throw new Error(
+        dailyData?.error?.message ||
+          dailyData?.info ||
+          `Daily API failed with status ${dailyResponse.status}`
+      );
+    }
+
+    dailyMeetUrl = dailyData.url;
+    if (!dailyMeetUrl) {
+      console.error(
+        "[API Schedule Add] Daily response missing 'url':",
+        dailyData
+      );
+      throw new Error("Failed to get meeting link from Daily.co.");
+    }
+
     const tutorStudentLink = await prisma.tutorStudent.findUnique({
       where: { id: validatedData.tutorStudentId },
       select: { id: true },
@@ -139,7 +196,6 @@ export async function POST(request: NextRequest) {
       },
       select: { id: true },
     });
-
     if (existingSchedule) {
       return NextResponse.json(
         {
@@ -157,7 +213,7 @@ export async function POST(request: NextRequest) {
         endTime: endTime,
         tutorStudentId: validatedData.tutorStudentId,
         note: validatedData.note,
-        meetingUrl: validatedData.meetingUrl,
+        meetingUrl: dailyMeetUrl,
         attendance: null,
       },
     });
@@ -165,22 +221,28 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: true,
-        message: "Schedule created successfully.",
+        message: "Schedule created successfully with Daily.co meeting link.",
         data: newSchedule,
       },
       { status: 201 }
     );
   } catch (error: unknown) {
-    console.error("[API Schedule Add] Error creating schedule:", error);
+    console.error("[API Schedule Add] Error in combined process:", error);
+    let statusCode = 500;
+    const message =
+      error instanceof Error
+        ? error.message
+        : "An error occurred while creating the schedule.";
+    if (error instanceof Error) {
+      if (error.message.includes("Daily API Key")) statusCode = 500;
+      else if (error.message.includes("Daily API failed")) statusCode = 502;
+      else if (error.message.includes("Failed to get meeting link"))
+        statusCode = 502;
+    }
+
     return NextResponse.json(
-      {
-        success: false,
-        message:
-          error instanceof Error
-            ? error.message
-            : "An error occurred while creating the schedule.",
-      },
-      { status: 500 }
+      { success: false, message: message },
+      { status: statusCode }
     );
   }
 }

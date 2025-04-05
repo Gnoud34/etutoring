@@ -6,7 +6,7 @@ import { z } from "zod";
 interface JwtPayload {
   userId: string;
   role: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 interface AuthInfo {
   userId: string;
@@ -77,9 +77,8 @@ export async function POST(request: NextRequest) {
       { status: 403 }
     );
   }
-  const userId = authInfo.userId;
 
-  let validatedData;
+  let validatedData: z.infer<typeof createMeetingSchema>;
   try {
     const body = await request.json();
     const validationResult = createMeetingSchema.safeParse(body);
@@ -96,7 +95,7 @@ export async function POST(request: NextRequest) {
     validatedData = validationResult.data;
   } catch (error) {
     return NextResponse.json(
-      { success: false, message: "Invalid request body." },
+      { success: false, message: "Invalid request body.", error },
       { status: 400 }
     );
   }
@@ -172,13 +171,13 @@ export async function POST(request: NextRequest) {
       },
       { status: 201 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[API Daily Create] Error creating meeting:", error);
     return NextResponse.json(
       {
         success: false,
         message:
-          error.message || "An error occurred while creating the meeting link.",
+          error instanceof Error ? error.message : "An error occurred while creating the meeting link.",
       },
       { status: 500 }
     );
