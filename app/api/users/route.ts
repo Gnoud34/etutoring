@@ -1,4 +1,5 @@
-import { NextResponse, NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: NextRequest) {
@@ -27,22 +28,21 @@ export async function GET(request: NextRequest) {
       }
 
       return NextResponse.json({ users: [user] });
-    } else {
-      const users = await prisma.user.findMany({
-        select: {
-          id: true,
-          fullName: true,
-          avatarUrl: true,
-          role: true,
-          email: true,
-          createdAt: true,
-          phoneNumber: true,
-          address: true,
-          dateOfBirth: true,
-        },
-      });
-      return NextResponse.json({ users });
     }
+    const users = await prisma.user.findMany({
+      select: {
+        id: true,
+        fullName: true,
+        avatarUrl: true,
+        role: true,
+        email: true,
+        createdAt: true,
+        phoneNumber: true,
+        address: true,
+        dateOfBirth: true,
+      },
+    });
+    return NextResponse.json({ users });
   } catch (error) {
     console.error("Error fetching users:", error);
     return NextResponse.json(
