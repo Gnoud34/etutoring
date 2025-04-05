@@ -35,10 +35,13 @@ export default function LoginPage() {
         </div>
       </div>
       <div className="relative hidden bg-muted lg:block">
-        <img
+        <Image
           src="https://supabase.digii.vn/storage/v1/object/public/image/halan.jpg"
           alt="Halan"
           className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+          width={1000}
+          height={1000}
+          priority
         />
       </div>
     </div>
