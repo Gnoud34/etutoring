@@ -42,11 +42,19 @@ interface Student {
   isSelected?: boolean;
   role?: string;
 }
+interface Tutor {
+  role: string;
+  id: string;
+  fullName: string | null;
+}
 
 export default function StudentsTable() {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
   const [students, setStudents] = useState<Student[]>([]);
+  const [tutors, setTutors] = useState<Tutor[]>([]);
+    const [selectedTutor, setSelectedTutor] = useState<string>("");  // Store selected tutor ID
+
   const [isLoading, setIsLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
   const [isAllSelected, setIsAllSelected] = useState(false);
@@ -66,7 +74,22 @@ export default function StudentsTable() {
         setIsLoading(false);
       }
     }
+    async function fetchTutors() {
+      try {
+        const response = await fetch("/api/users");
+        if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+        const data = await response.json();
+        // Filter only students
+        const tutorUsers = (data.users as Tutor[]).filter(user => user.role === "TUTOR");
+        setTutors(tutorUsers.map((tutor: Tutor) => ({ ...tutor, isSelected: false })));
+      } catch {
+        toast.error("Failed to fetch students");
+      } finally {
+        setIsLoading(false);
+      }
+    }
     fetchStudents();
+    fetchTutors();
   }, []);
 
   const filteredStudents = students.filter(
@@ -90,7 +113,7 @@ export default function StudentsTable() {
 
         // Remove the deleted student from the list
         setStudents(students.filter((student) => student.id !== id));
-        
+
         toast.success("Student deleted successfully");
       } catch (error) {
         toast.error(error instanceof Error ? error.message : "Failed to delete student");
@@ -100,10 +123,10 @@ export default function StudentsTable() {
 
   const handleBulkDelete = async () => {
     const selectedIds = selectedStudents.map((student) => student.id);
-    
+
     // Confirm before bulk deletion
     const confirmed = window.confirm(`Are you sure you want to delete ${selectedIds.length} students?`);
-    
+
     if (confirmed) {
       startTransition(async () => {
         try {
@@ -123,9 +146,9 @@ export default function StudentsTable() {
           const result = await response.json();
 
           setStudents(students.filter(student => !student.isSelected));
-          
+
           setIsAllSelected(false);
-          
+
           toast.success(`${result.deletedCount} students deleted successfully`);
         } catch (error) {
           toast.error(error instanceof Error ? error.message : "Bulk deletion failed");
@@ -168,6 +191,47 @@ export default function StudentsTable() {
 
   const selectedStudents = students.filter((student) => student.isSelected);
 
+
+
+
+
+
+
+  const handleUpdateTutor = async () => {
+    if (!selectedTutor || selectedStudents.length === 0) return;
+  
+    try {
+      const response = await fetch('/api/tutorstudents/edit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          tutorId: selectedTutor,
+          studentIds: selectedStudents.map(s => s.id),
+        }),
+      });
+  
+      const data = await response.json();
+  
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to update tutor');
+      }
+  
+      toast.success(data.message);
+      // Reset selections
+      setStudents(students.map(s => ({ ...s, isSelected: false })));
+      setSelectedTutor('');
+      setIsAllSelected(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Update failed');
+    }
+  };
+
+
+
+
+
   if (isLoading) {
     return <div>Loading...</div>;
   }
@@ -191,6 +255,38 @@ export default function StudentsTable() {
           </Button>
         </div>
       )}
+
+
+
+      <select
+        className="border p-2 rounded"
+        value={selectedTutor || ""}
+        onChange={(e) => setSelectedTutor(e.target.value)}
+      >
+        <option value="">Chọn tutor</option>
+        {tutors.length > 0 ? (
+          tutors.map((tutor) => (
+            <option key={tutor.id} value={tutor.id}>
+              {tutor.fullName || "Không có tên"}
+            </option>
+          ))
+        ) : (
+          <option disabled>Không có tutor nào</option>
+        )}
+      </select>
+
+
+      <Button
+        disabled={!selectedTutor || selectedStudents.length === 0}
+        onClick={handleUpdateTutor}
+      >
+        Cập nhật tutor
+      </Button>
+
+
+
+
+
 
       <div className="relative">
         <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
