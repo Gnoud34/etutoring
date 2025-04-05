@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,10 +31,10 @@ export async function POST(request: NextRequest) {
 
     // Trả về phản hồi JSON
     return NextResponse.json(responseData, { status: 201 });
-  } catch (error) {
+  } catch {
     // Xử lý lỗi
     return NextResponse.json(
-      { error: 'Invalid JSON data' },
+      { error: 'Invalid JSON data',  },
       { status: 400 }
     );
   }

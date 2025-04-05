@@ -127,7 +127,7 @@ export default function BlogPostPage() {
     setIsSubmitting(true);
     setSubmitError(null);
     try {
-      const response = await fetch(`/api/blogs/comments?blogId=${blogId}`, {
+      const response = await fetch(`/api/blogs/comment?blogId=${blogId}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content: commentContent }),
