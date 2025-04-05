@@ -63,7 +63,7 @@ async function getDocumentById(documentId: string) {
 async function getAllDocumentsForUser(userId: string) {
   try {
     const documents = await prisma.document.findMany({
-      where: { userId: userId }, // Filter by the logged-in user's ID
+      where: { userId: userId },
       include: {
         author: {
           select: { id: true, fullName: true, email: true, avatarUrl: true },
