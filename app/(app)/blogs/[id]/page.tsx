@@ -96,7 +96,7 @@
 //       } else {
 //         throw new Error(data.message || "Could not load blog post data.");
 //       }
-//     } catch (err: any) {
+//     } catch (err: unknown) {
 //       console.error("Error fetching blog detail:", err);
 //       if (initialLoad)
 //         setError(
@@ -400,7 +400,9 @@
 
 "use client";
 
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useCallback, useEffect, useState } from "react";
+import ReactMarkdown from 'react-markdown';
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -428,7 +430,6 @@ import {
   Terminal,
   Share2,
   Loader2,
-  User as UserIcon,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -500,7 +501,7 @@ export default function BlogPostPage() {
     checkAuth();
   }, []);
 
-  const fetchBlogDetail = async (id: string, initialLoad = false) => {
+  const fetchBlogDetail = useCallback(async (id: string, initialLoad = false) => {
     if (initialLoad) setLoading(true);
     setError(null);
     try {
@@ -531,16 +532,16 @@ export default function BlogPostPage() {
       } else {
         throw new Error(data.message || "Could not load blog post data.");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error fetching blog detail:", err);
       if (initialLoad)
         setError(
-          err.message || "An error occurred while loading the blog post."
+          (err instanceof Error ? err.message : "An error occurred while loading the blog post.")
         );
     } finally {
       if (initialLoad) setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (blogId) {
@@ -549,7 +550,7 @@ export default function BlogPostPage() {
       setError("Invalid blog post ID.");
       setLoading(false);
     }
-  }, [blogId]);
+  }, [blogId, fetchBlogDetail]);
 
   // --- Handlers ---
   const handleCommentSubmit = async (
@@ -609,9 +610,9 @@ export default function BlogPostPage() {
       } else {
         throw new Error(result.message || "Failed to delete post.");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Delete error:", error);
-      toast.error(`Error deleting post: ${error.message}`, { id: toastId });
+      toast.error(`Error deleting post: ${error instanceof Error ? error.message : 'Unknown error'}`, { id: toastId });
       setIsDeleting(false);
     }
   };
@@ -629,7 +630,7 @@ export default function BlogPostPage() {
 
   const formatDate = (
     dateString: string | undefined,
-    formatString: string = "PPp"
+    formatString = "PPp"
   ) => {
     if (!dateString) return "Date unavailable";
     try {
@@ -795,11 +796,9 @@ export default function BlogPostPage() {
             )}
           </div>
         </div>
-        <Separator className="my-6" />
-        <div
-          className="prose prose-lg dark:prose-invert max-w-none"
-          dangerouslySetInnerHTML={{ __html: blog.content }}
-        />
+        <div className="prose prose-lg dark:prose-invert max-w-none">
+          <ReactMarkdown>{blog.content}</ReactMarkdown>
+        </div>
       </article>
 
       <Separator className="my-8" />

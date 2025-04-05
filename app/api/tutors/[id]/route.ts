@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 
 
 
@@ -60,15 +60,5 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
         console.error("Database error:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
 
-    }
-}
-
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
-    try {
-        await prisma.course.delete({ where: { id: params.id } });
-        return NextResponse.json({ message: "Delete succesful" });
-    } catch (error) {
-        console.error("Internal Server Error:", error);
-        return NextResponse.json({ error: "Error delete course" }, { status: 500 });
     }
 }
