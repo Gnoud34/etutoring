@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PlusCircle } from "lucide-react";
 
 // Định nghĩa Type cho dữ liệu Blog (Giữ nguyên như trước)
 interface Author {
@@ -148,9 +149,14 @@ export default function BlogsListPage() {
   // === Render Blog List ===
   return (
     <div className="container mx-auto px-4 py-8 max-w-3xl">
-      <h1 className="text-3xl font-bold mb-8 text-center md:text-left">
-        Bài viết mới nhất
-      </h1>
+      <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+        <h1 className="text-2xl lg:text-3xl font-semibold">Blog</h1>
+        <Button asChild>
+          <Link href="/blogs/upload">
+            <PlusCircle className="mr-2 h-4 w-4" /> Create a new blog
+          </Link>
+        </Button>
+      </div>
       {blogs.length === 0 ? (
         <p className="text-center text-gray-500">
           Chưa có bài viết nào được đăng.
