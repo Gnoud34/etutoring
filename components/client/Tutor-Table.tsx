@@ -12,16 +12,18 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
+import Image from "next/image";
+
+const DEFAULT_AVATAR =
+  "https://supabase.digii.vn/storage/v1/object/public/image/default_avatar.jpeg";
 
 interface StudentInfo {
   id: string;
@@ -33,41 +35,18 @@ interface StudentInfo {
 interface Tutor {
   id: string;
   fullName: string | null;
+  gender: string | null;
+  dateOfBirth: string | Date | null;
   phoneNumber: string | null;
   email: string;
   address: string | null;
+  createdAt: string | Date;
   avatarUrl?: string | null;
   role?: string;
-  gender: string | null;
-  dateOfBirth: string | null;
-  createdAt: string | Date;
   students: StudentInfo[];
 }
 
-const getInitials = (name: string | null | undefined) => {
-  if (!name) return "?";
-  const names = name.trim().split(" ");
-  if (names.length === 1) return names[0][0]?.toUpperCase() || "?";
-  return (
-    (names[0][0]?.toUpperCase() || "") +
-    (names[names.length - 1][0]?.toUpperCase() || "")
-  );
-};
-
-const renderDetail = (
-  value: string | number | null | undefined,
-  fallback = "N/A" // Using N/A as default fallback
-) => {
-  if (value === null || value === undefined || value === "") {
-    return (
-      <span className="italic text-xs text-muted-foreground">{fallback}</span>
-    );
-  }
-  return value;
-};
-
 export default function TutorsTable() {
-  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
   const [tutors, setTutors] = useState<Tutor[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -139,50 +118,79 @@ export default function TutorsTable() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="pl-6">Avatar</TableHead>
-                  <TableHead className="pl-6">Name</TableHead>
-                  <TableHead className="hidden lg:table-cell">Gender</TableHead>
-                  <TableHead className="hidden sm:table-cell">
-                    Phone Number
+                  <TableHead className="pl-6 font-bold">Avatar</TableHead>
+                  <TableHead className="pl-6 font-bold">Name</TableHead>
+                  <TableHead className="hidden lg:table-cell font-bold">
+                    Gender
                   </TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead className="hidden xl:table-cell text-center">
-                    Students
+                  <TableHead className="hidden md:table-cell  font-bold">
+                    Date of Birth
                   </TableHead>
-                  <TableHead className="hidden md:table-cell">
+                  <TableHead className="hidden sm:table-cell font-bold">
+                    Phone
+                  </TableHead>
+                  <TableHead className="font-bold">Email</TableHead>
+                  <TableHead className="hidden md:table-cell font-bold">
                     Address
+                  </TableHead>
+                  <TableHead className="hidden xl:table-cell text-center font-bold">
+                    Students
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredTutors.map((tutor) => (
                   <TableRow key={tutor.id}>
-                    <TableCell className="pl-6">
-                      <Avatar className="h-10 w-10 border">
-                        <AvatarImage
-                          src={tutor.avatarUrl ?? undefined}
-                          alt={tutor.fullName ?? "Tutor"}
+                    <TableCell className="pl-4 py-1">
+                      <div className="relative h-10 w-10">
+                        <Image
+                          src={tutor.avatarUrl || DEFAULT_AVATAR}
+                          alt={tutor.fullName || "Tutor Avatar"}
+                          fill
+                          sizes="40px"
+                          className="rounded-md object-cover border"
                         />
-                        <AvatarFallback>
-                          {getInitials(tutor.fullName)}
-                        </AvatarFallback>
-                      </Avatar>
+                      </div>
                     </TableCell>
-                    <TableCell className="font-medium pl-6">
+                    <TableCell className="font-bold pl-6 text-primary">
                       <Link
                         href={`/tutors/${tutor.id}`}
                         className="hover:underline hover:text-primary"
                       >
-                        {renderDetail(tutor.fullName, "Not updated")}
+                        {tutor.fullName}
                       </Link>
                     </TableCell>
                     <TableCell className="hidden lg:table-cell">
-                      {renderDetail(tutor.gender)}
+                      {tutor.gender}
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      {tutor.dateOfBirth
+                        ? typeof tutor.dateOfBirth === "string"
+                          ? tutor.dateOfBirth
+                          : tutor.dateOfBirth instanceof Date
+                          ? tutor.dateOfBirth.toLocaleDateString()
+                          : new Date(tutor.dateOfBirth).toLocaleDateString()
+                        : "N/A"}
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">
-                      {renderDetail(tutor.phoneNumber)}
+                      <a
+                        href={`tel:${tutor.phoneNumber}`}
+                        className="hover:underline text-primary"
+                      >
+                        {tutor.phoneNumber}
+                      </a>
                     </TableCell>
-                    <TableCell>{tutor.email}</TableCell>
+                    <TableCell>
+                      <a
+                        href={`tel:${tutor.email}`}
+                        className="hover:underline text-primary"
+                      >
+                        {tutor.email}
+                      </a>
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell max-w-[180px] truncate">
+                      {tutor.address}
+                    </TableCell>
                     <TableCell className="hidden xl:table-cell text-center">
                       <HoverCard>
                         <HoverCardTrigger className="inline-block cursor-pointer">
@@ -194,49 +202,54 @@ export default function TutorsTable() {
                             {tutor.students?.length ?? 0}
                           </Badge>
                         </HoverCardTrigger>
-                        <HoverCardContent className="w-80" side="top">
-                          <div className="flex flex-col space-y-2">
-                            <h4 className="text-sm font-semibold mb-2 border-b pb-2">
-                              Students ({tutor.students?.length ?? 0})
-                            </h4>
-                            {tutor.students && tutor.students.length > 0 ? (
-                              <div className="max-h-60 overflow-y-auto space-y-2 pr-2">
-                                {tutor.students.map((student) => (
+                        <HoverCardContent
+                          className="w-auto p-3"
+                          side="top"
+                          align="start"
+                        >
+                          <div className="text-sm font-medium mb-2 border-b pb-1">
+                            Assigned Students ({tutor.students?.length ?? 0}):
+                          </div>
+                          {tutor.students && tutor.students.length > 0 ? (
+                            <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                              {tutor.students.map((student) =>
+                                student ? (
                                   <div
                                     key={student.id}
-                                    className="flex items-center space-x-2 p-1.5 rounded hover:bg-muted/50"
+                                    className="flex items-center gap-2 text-xs p-1 rounded hover:bg-muted/50"
                                   >
-                                    <Avatar className="h-6 w-6 border text-xs">
-                                      {student.avatarUrl && (
-                                        <AvatarImage
-                                          src={student.avatarUrl}
-                                          alt={student.fullName ?? "Student"}
-                                        />
+                                    <div className="relative h-8 w-8 shrink-0">
+                                      <Image
+                                        src={
+                                          student.avatarUrl || DEFAULT_AVATAR
+                                        }
+                                        alt={student.fullName || "Student"}
+                                        fill
+                                        sizes="32px"
+                                        className="rounded-full object-cover border"
+                                      />
+                                    </div>
+                                    <div className="flex flex-col items-start">
+                                      <span className="font-medium truncate max-w-[150px]">
+                                        {student.fullName || "N/A"}
+                                      </span>
+                                      {student.email && (
+                                        <span className="text-muted-foreground truncate max-w-[150px]">
+                                          {student.email}
+                                        </span>
                                       )}
-                                      <AvatarFallback className="text-xs">
-                                        {getInitials(student.fullName)}
-                                      </AvatarFallback>
-                                    </Avatar>
-                                    <span className="text-xs text-muted-foreground">
-                                      {renderDetail(
-                                        student.fullName,
-                                        "No name"
-                                      )}
-                                    </span>
+                                    </div>
                                   </div>
-                                ))}
-                              </div>
-                            ) : (
-                              <p className="text-xs text-muted-foreground italic text-center py-2">
-                                No students assigned.
-                              </p>
-                            )}
-                          </div>
+                                ) : null
+                              )}
+                            </div>
+                          ) : (
+                            <p className="text-xs text-muted-foreground italic text-center py-2">
+                              No students assigned.
+                            </p>
+                          )}
                         </HoverCardContent>
                       </HoverCard>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell max-w-[180px] truncate">
-                      {renderDetail(tutor.address)}
                     </TableCell>
                   </TableRow>
                 ))}

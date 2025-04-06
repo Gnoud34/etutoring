@@ -60,7 +60,7 @@ interface StudentWithTutors {
   avatarUrl?: string | null;
   role?: string;
   tutors: TutorInfo[];
-  isSelected?: boolean; // Client-side only
+  isSelected?: boolean;
 }
 
 interface TutorForSelect {
@@ -77,7 +77,7 @@ export default function StudentsTable() {
   const [tutors, setTutors] = useState<TutorForSelect[]>([]);
   const [selectedTutorId, setSelectedTutorId] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
-  const [isUpdatingTutor, setIsUpdatingTutor] = useState(false); 
+  const [isUpdatingTutor, setIsUpdatingTutor] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedStudentIds, setSelectedStudentIds] = useState<Set<string>>(
     new Set()
@@ -89,7 +89,7 @@ export default function StudentsTable() {
       setIsLoading(true);
       setError(null);
       try {
-        const studentsRes = await fetch("/api/students"); 
+        const studentsRes = await fetch("/api/students");
 
         if (!studentsRes.ok) {
           const errData = await studentsRes.json().catch(() => ({}));
@@ -338,7 +338,7 @@ export default function StudentsTable() {
                     disabled={filteredStudents.length === 0}
                   />
                 </TableHead>
-                <TableHead className="w-[60px] font-bold">Avatar</TableHead>
+                <TableHead className="font-bold">Avatar</TableHead>
                 <TableHead className="font-bold">Name</TableHead>
                 <TableHead className="hidden sm:table-cell  font-bold">
                   Gender
