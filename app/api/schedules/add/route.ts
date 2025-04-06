@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-// Không cần date-fns
 
 interface JwtPayload {
   userId: string;
@@ -136,7 +135,7 @@ export async function POST(request: NextRequest) {
       privacy: "public",
       properties: {
         nbf: nbfTimestamp,
-        exp: expiryTimestamp, // <<< Sử dụng expiry đã sửa
+        exp: expiryTimestamp, 
         enable_chat: true,
         enable_advanced_chat: true,
         enable_emoji_reactions: true,

@@ -609,8 +609,8 @@ export default function ProfilePage() {
                     user.role === "ADMIN"
                       ? "destructive" // Màu đỏ cho Admin
                       : user.role === "TUTOR"
-                      ? "success" // Màu xanh cho Tutor (giả định 'success' là màu xanh)
-                      : "secondary" // Màu xám/secondary cho Student và các role khác
+                      ? "secondary" // Màu xám/secondary cho Tutor
+                      : "default" // Màu mặc định cho Student và các role khác
                   }
                   className="mt-2 capitalize" // Thêm khoảng cách và viết hoa chữ đầu
                 >
