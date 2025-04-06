@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import StudentsTable from "@/components/client/Student-Table";
+import { LoadingSpinner } from "@/components/ui/LoadingSpinner";
 
 
 interface Student {
@@ -36,12 +37,17 @@ export default function StudentPage() {
         fetchStudents();
     }, []);
 
-    if (loading) return <div>Loading students...</div>;
+    if (loading) {
+        return (
+          <div className='flex items-center justify-center h-[calc(100vh-80px)]'>
+            <LoadingSpinner size="lg" />
+          </div>
+        );
+      };
     if (error) return <div className="text-red-500">Error: {error}</div>;
 
     return (
         <div className="container mx-auto p-4">
-            <h1 className="text-2xl font-bold mb-4">Students</h1>
             <StudentsTable students={students} />
         </div>
     );

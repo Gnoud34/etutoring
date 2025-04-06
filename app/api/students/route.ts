@@ -88,7 +88,7 @@ async function getStudentById(studentId: string, authInfo: AuthInfo) {
     const isSelf = authInfo.userId === studentId;
     const isAssignedTutor =
       authInfo.role === "TUTOR" &&
-      student.tutors.some((ts) => ts.tutorId === authInfo.userId);
+      student.tutors.some((ts) => ts.Tutor?.id === authInfo.userId);
 
     if (!isAdmin && !isSelf && !isAssignedTutor) {
       return NextResponse.json(
@@ -115,13 +115,15 @@ async function getStudentById(studentId: string, authInfo: AuthInfo) {
       { success: true, data: formattedStudent },
       { status: 200 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error(`Error fetching student by ID ${studentId}:`, error);
     return NextResponse.json(
       {
         success: false,
         message:
-          error.message || "An error occurred while fetching the student.",
+          error instanceof Error
+            ? error.message
+            : "An error occurred while fetching the student.",
       },
       { status: 500 }
     );
@@ -163,14 +165,13 @@ async function getAllowedStudentsList(authInfo: AuthInfo) {
   try {
     const students = await prisma.user.findMany({
       where: whereClause,
-      select: studentWithTutorsSelectFields, // Use select that includes tutors
+      select: studentWithTutorsSelectFields,
       orderBy: { fullName: "asc" },
     });
 
-    // Format data for consistency: extract tutors and format date
     const formattedStudents = students.map((student) => {
       const formattedTutors = student.tutors
-        .map((ts) => ts.tutorId)
+        .map((ts) => ts.Tutor)
         .filter((tutor) => tutor !== null);
       const { ...studentData } = student;
       return {
