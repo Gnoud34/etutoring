@@ -38,7 +38,7 @@ export default function LoginPage() {
         <Image
           src="https://supabase.digii.vn/storage/v1/object/public/image/halan.jpg"
           alt="Halan"
-          className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
+          className="absolute inset-0 h-full w-full object-cover"
           width={1000}
           height={1000}
           priority
