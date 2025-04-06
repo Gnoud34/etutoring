@@ -372,7 +372,7 @@ export default function ProfilePage() {
                           >
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {field.value ? (
-                              format(field.value, "PPP")
+                              format(field.value, "dd/MM/yyyy")
                             ) : (
                               <span>Pick a date</span>
                             )}
@@ -489,7 +489,7 @@ export default function ProfilePage() {
                 <dt className="text-muted-foreground">Date of Birth</dt>
                 <dd className="font-medium">
                   {user.dateOfBirth
-                    ? format(new Date(user.dateOfBirth), "PPP")
+                    ? format(new Date(user.dateOfBirth), "dd/MM/yyyy")
                     : renderDetail(null)}
                 </dd>
               </div>
