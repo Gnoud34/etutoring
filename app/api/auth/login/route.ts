@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { type NextRequest, NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs'; 
 import jwt from 'jsonwebtoken';
@@ -18,8 +18,8 @@ if (!JWT_SECRET) {
 if (!JWT_EXPIRES_IN_STR) {
   console.error("\nFATAL ERROR: Biến môi trường JWT_EXPIRES_IN chưa được định nghĩa.\n");
 } else {
-  JWT_EXPIRES_IN_SECONDS = parseInt(JWT_EXPIRES_IN_STR, 10);
-  if (isNaN(JWT_EXPIRES_IN_SECONDS) || JWT_EXPIRES_IN_SECONDS <= 0) {
+  JWT_EXPIRES_IN_SECONDS = Number.parseInt(JWT_EXPIRES_IN_STR, 10);
+  if (Number.isNaN(JWT_EXPIRES_IN_SECONDS) || JWT_EXPIRES_IN_SECONDS <= 0) {
     console.error(`\nFATAL ERROR: Giá trị JWT_EXPIRES_IN không hợp lệ: "${JWT_EXPIRES_IN_STR}". Nó phải là một số nguyên dương chỉ số giây.\n`);
     JWT_EXPIRES_IN_SECONDS = undefined; // Đặt lại thành undefined nếu không hợp lệ
   }

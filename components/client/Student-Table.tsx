@@ -1,14 +1,7 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
-import {
-  Edit,
-  MoreHorizontal,
-  Trash,
-  Loader2,
-  Search,
-  Eye,
-} from "lucide-react";
+import { useState, useEffect } from "react";
+import { Search } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -18,11 +11,12 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -30,6 +24,7 @@ import { toast } from "sonner";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface Student {
   gender: string | null;
@@ -53,43 +48,39 @@ export default function StudentsTable() {
   const [searchTerm, setSearchTerm] = useState("");
   const [students, setStudents] = useState<Student[]>([]);
   const [tutors, setTutors] = useState<Tutor[]>([]);
-    const [selectedTutor, setSelectedTutor] = useState<string>("");  // Store selected tutor ID
-
+  const [selectedTutor, setSelectedTutor] = useState<string>("");
   const [isLoading, setIsLoading] = useState(true);
-  const [isPending, startTransition] = useTransition();
+  const [isUpdatingTutor, setIsUpdatingTutor] = useState(false);
   const [isAllSelected, setIsAllSelected] = useState(false);
 
   useEffect(() => {
-    async function fetchStudents() {
+    async function fetchData() {
+      setIsLoading(true);
       try {
         const response = await fetch("/api/users");
         if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
         const data = await response.json();
-        // Filter only students
-        const studentUsers = (data.users as Student[]).filter(user => user.role === "STUDENT");
-        setStudents(studentUsers.map((student: Student) => ({ ...student, isSelected: false })));
-      } catch {
-        toast.error("Failed to fetch students");
+        const allUsers = data.users as (Student | Tutor)[];
+
+        const studentUsers = allUsers.filter(
+          (user): user is Student => user.role === "STUDENT"
+        );
+        setStudents(
+          studentUsers.map((student) => ({ ...student, isSelected: false }))
+        );
+
+        const tutorUsers = allUsers.filter(
+          (user): user is Tutor => user.role === "TUTOR"
+        );
+        setTutors(tutorUsers);
+      } catch (error) {
+        console.error("Failed to fetch data:", error);
+        toast.error("Không thể tải danh sách người dùng.");
       } finally {
         setIsLoading(false);
       }
     }
-    async function fetchTutors() {
-      try {
-        const response = await fetch("/api/users");
-        if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
-        const data = await response.json();
-        // Filter only students
-        const tutorUsers = (data.users as Tutor[]).filter(user => user.role === "TUTOR");
-        setTutors(tutorUsers.map((tutor: Tutor) => ({ ...tutor, isSelected: false })));
-      } catch {
-        toast.error("Failed to fetch students");
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    fetchStudents();
-    fetchTutors();
+    fetchData();
   }, []);
 
   const filteredStudents = students.filter(
@@ -98,72 +89,6 @@ export default function StudentsTable() {
       student.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
       student.phoneNumber?.includes(searchTerm)
   );
-
-  const handleSingleDelete = async (id: string) => {
-    startTransition(async () => {
-      try {
-        const response = await fetch(`/api/users/${id}`, {
-          method: "DELETE",
-        });
-
-        if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.message || "Failed to delete student");
-        }
-
-        // Remove the deleted student from the list
-        setStudents(students.filter((student) => student.id !== id));
-
-        toast.success("Student deleted successfully");
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Failed to delete student");
-      }
-    });
-  };
-
-  const handleBulkDelete = async () => {
-    const selectedIds = selectedStudents.map((student) => student.id);
-
-    // Confirm before bulk deletion
-    const confirmed = window.confirm(`Are you sure you want to delete ${selectedIds.length} students?`);
-
-    if (confirmed) {
-      startTransition(async () => {
-        try {
-          const response = await fetch("/api/users/bulk-delete", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ userIds: selectedIds })
-          });
-
-          if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.message || "Failed to delete students");
-          }
-
-          const result = await response.json();
-
-          setStudents(students.filter(student => !student.isSelected));
-
-          setIsAllSelected(false);
-
-          toast.success(`${result.deletedCount} students deleted successfully`);
-        } catch (error) {
-          toast.error(error instanceof Error ? error.message : "Bulk deletion failed");
-        }
-      });
-    }
-  };
-
-  const handleView = (id: string) => {
-    router.push(`/students/${id}`);
-  };
-
-  const handleEdit = (id: string) => {
-    router.push(`/students/${id}?edit=true`);
-  };
 
   const handleSelectAll = () => {
     const newIsAllSelected = !isAllSelected;
@@ -183,222 +108,200 @@ export default function StudentsTable() {
         : student
     );
     setStudents(updatedStudents);
-
-    // Check if all students are selected
-    const allSelected = updatedStudents.every((student) => student.isSelected);
-    setIsAllSelected(allSelected);
+    setIsAllSelected(updatedStudents.every((student) => student.isSelected));
   };
 
   const selectedStudents = students.filter((student) => student.isSelected);
 
-
-
-
-
-
-
   const handleUpdateTutor = async () => {
     if (!selectedTutor || selectedStudents.length === 0) return;
-  
+    setIsUpdatingTutor(true);
+
     try {
-      const response = await fetch('/api/tutorstudents/edit', {
-        method: 'POST',
+      const response = await fetch("/api/tutorstudents/edit", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           tutorId: selectedTutor,
-          studentIds: selectedStudents.map(s => s.id),
+          studentIds: selectedStudents.map((s) => s.id),
         }),
       });
-  
+
       const data = await response.json();
-  
+
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to update tutor');
+        throw new Error(data.error || "Failed to update tutor");
       }
-  
-      toast.success(data.message);
-      // Reset selections
-      setStudents(students.map(s => ({ ...s, isSelected: false })));
-      setSelectedTutor('');
+
+      toast.success(data.message || "Cập nhật tutor thành công!");
+      setStudents(students.map((s) => ({ ...s, isSelected: false })));
+      setSelectedTutor("");
       setIsAllSelected(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Update failed');
+      toast.error(error instanceof Error ? error.message : "Cập nhật thất bại");
+    } finally {
+      setIsUpdatingTutor(false);
     }
   };
 
-
-
-
-
   if (isLoading) {
-    return <div>Loading...</div>;
+    return (
+      <div className="flex justify-center items-center h-64">
+        <p>Đang tải danh sách sinh viên...</p>
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-4">
-      {selectedStudents.length > 0 && (
-        <div className="flex items-center space-x-4 p-2 bg-secondary rounded-md">
-          <span>{selectedStudents.length} sinh viên được chọn</span>
-          <Button
-            variant="destructive"
-            size="sm"
-            disabled={isPending}
-            onClick={handleBulkDelete}
-          >
-            {isPending ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              "Xóa các sinh viên đã chọn"
-            )}
-          </Button>
+    <Card>
+      <CardHeader>
+        <CardTitle>Danh sách Sinh viên</CardTitle>
+        <div className="flex flex-col sm:flex-row items-center gap-4 pt-4">
+          {/* Search Input Container (Bên trái) */}
+          <div className="relative w-full sm:w-72">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Tìm kiếm..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9 w-full"
+            />
+          </div>
+
+          {/* Tutor Selection & Update Button (Bên phải - sm:ml-auto) */}
+          {selectedStudents.length > 0 && (
+            <div className="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
+              {" "}
+              {/* Đã thêm sm:ml-auto */}
+              <span className="text-sm font-medium whitespace-nowrap">
+                {selectedStudents.length} SV được chọn
+              </span>
+              <Select value={selectedTutor} onValueChange={setSelectedTutor}>
+                <SelectTrigger className="w-full sm:w-[180px]">
+                  <SelectValue placeholder="Chọn tutor" />
+                </SelectTrigger>
+                <SelectContent>
+                  {tutors.length > 0 ? (
+                    tutors.map((tutor) => (
+                      <SelectItem key={tutor.id} value={tutor.id}>
+                        {tutor.fullName || "Không có tên"}
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <SelectItem value="no-tutors" disabled>
+                      Không có tutor nào
+                    </SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+              <Button
+                disabled={!selectedTutor || isUpdatingTutor}
+                onClick={handleUpdateTutor}
+                size="sm"
+              >
+                {isUpdatingTutor ? "Đang cập nhật..." : "Gán Tutor"}
+              </Button>
+            </div>
+          )}
         </div>
-      )}
-
-
-
-      <select
-        className="border p-2 rounded"
-        value={selectedTutor || ""}
-        onChange={(e) => setSelectedTutor(e.target.value)}
-      >
-        <option value="">Chọn tutor</option>
-        {tutors.length > 0 ? (
-          tutors.map((tutor) => (
-            <option key={tutor.id} value={tutor.id}>
-              {tutor.fullName || "Không có tên"}
-            </option>
-          ))
-        ) : (
-          <option disabled>Không có tutor nào</option>
+      </CardHeader>
+      <CardContent>
+        {/* Thông báo khi không có sinh viên */}
+        {filteredStudents.length === 0 && !isLoading && (
+          <div className="text-center py-10 text-muted-foreground">
+            Không tìm thấy sinh viên nào.
+          </div>
         )}
-      </select>
 
-
-      <Button
-        disabled={!selectedTutor || selectedStudents.length === 0}
-        onClick={handleUpdateTutor}
-      >
-        Cập nhật tutor
-      </Button>
-
-
-
-
-
-
-      <div className="relative">
-        <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Tìm kiếm sinh viên..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="pl-9 max-w-sm bg-background"
-        />
-      </div>
-      <div className="rounded-md border bg-background shadow-sm">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-[50px]">
-                <Checkbox
-                  checked={isAllSelected}
-                  onCheckedChange={handleSelectAll}
-                />
-              </TableHead>
-              <TableHead className="w-[100px]">Hình ảnh</TableHead>
-              <TableHead>Tên</TableHead>
-              <TableHead>Giới tính</TableHead>
-              <TableHead>Số điện thoại</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Địa chỉ</TableHead>
-              <TableHead className="w-[100px]">Thao tác</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredStudents.map((student) => (
-              <TableRow key={student.id}>
-                <TableCell>
-                  <Checkbox
-                    checked={student.isSelected}
-                    onCheckedChange={() => handleIndividualSelect(student.id)}
-                  />
-                </TableCell>
-                <TableCell>
-                  <div className="relative h-12 w-12 overflow-hidden rounded-md">
-                    {student.avatarUrl ? (
-                      <Image
-                        src={student.avatarUrl}
-                        alt={student.fullName || "Student Avatar"}
-                        width={50}
-                        height={50}
-                        className="object-cover rounded-md"
-                      />
-                    ) : (
-                      <Image
-                        src="https://supabase.digii.vn/storage/v1/object/public/image/default_avatar.jpeg"
-                        alt="Default Avatar"
-                        width={50}
-                        height={50}
-                        className="object-cover rounded-md"
-                      />
-                    )}
-                  </div>
-                </TableCell>
-
-                <TableCell className="font-medium">
-                  <Link
-                    href={`/students/${student.id}`}
-                    className="hover:underline"
+        {/* Chỉ hiển thị bảng khi có dữ liệu */}
+        {filteredStudents.length > 0 && (
+          <div className="rounded-md border">
+            <Table>
+              {/* === TABLE HEADER === */}
+              <TableHeader>
+                <TableRow>
+                  {/* Checkbox chọn tất cả */}
+                  <TableHead className="w-[50px]">
+                    <Checkbox
+                      checked={isAllSelected}
+                      onCheckedChange={handleSelectAll}
+                      aria-label="Chọn tất cả"
+                    />
+                  </TableHead>
+                  {/* Hình ảnh */}
+                  <TableHead className="w-[80px]">Hình ảnh</TableHead>
+                  {/* Tên */}
+                  <TableHead>Tên</TableHead>
+                  {/* Giới tính */}
+                  <TableHead>Giới tính</TableHead>
+                  {/* Số điện thoại */}
+                  <TableHead>Số điện thoại</TableHead>
+                  {/* Email */}
+                  <TableHead>Email</TableHead>
+                  {/* Địa chỉ */}
+                  <TableHead>Địa chỉ</TableHead>
+                </TableRow>
+              </TableHeader>
+              {/* === TABLE BODY === */}
+              <TableBody>
+                {filteredStudents.map((student) => (
+                  <TableRow
+                    key={student.id}
+                    data-state={student.isSelected ? "selected" : ""}
                   >
-                    {student.fullName}
-                  </Link>
-                </TableCell>
-                <TableCell>{student.gender}</TableCell>
-                <TableCell>{student.phoneNumber || "N/A"}</TableCell>
-                <TableCell>{student.email}</TableCell>
-                <TableCell>{student.address || "N/A"}</TableCell>
-                <TableCell>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        className="h-8 w-8 p-0"
-                        disabled={isPending}
+                    {/* Checkbox chọn từng sinh viên */}
+                    <TableCell>
+                      <Checkbox
+                        checked={student.isSelected}
+                        onCheckedChange={() =>
+                          handleIndividualSelect(student.id)
+                        }
+                        aria-label={`Chọn ${student.fullName || "sinh viên"}`}
+                      />
+                    </TableCell>
+                    {/* Ảnh đại diện */}
+                    <TableCell>
+                      <div className="relative h-10 w-10 overflow-hidden rounded-full">
+                        <Image
+                          src={
+                            student.avatarUrl ||
+                            "https://supabase.digii.vn/storage/v1/object/public/image/default_avatar.jpeg"
+                          }
+                          alt={student.fullName || "Student Avatar"}
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                          className="object-cover"
+                        />
+                      </div>
+                    </TableCell>
+                    {/* Tên sinh viên (Link) */}
+                    <TableCell className="font-medium">
+                      <Link
+                        href={`/students/${student.id}`}
+                        className="hover:underline hover:text-blue-600"
                       >
-                        {isPending ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <MoreHorizontal className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => handleView(student.id)}>
-                        <Eye className="mr-2 h-4 w-4" />
-                        Xem chi tiết
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleEdit(student.id)}>
-                        <Edit className="mr-2 h-4 w-4" />
-                        Chỉnh sửa
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="text-destructive"
-                        onClick={() => handleSingleDelete(student.id)}
-                        disabled={isPending}
-                      >
-                        <Trash className="mr-2 h-4 w-4" />
-                        Xóa
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    </div>
+                        {student.fullName || "Chưa cập nhật"}
+                      </Link>
+                    </TableCell>
+                    {/* Giới tính */}
+                    <TableCell>{student.gender || "N/A"}</TableCell>
+                    {/* Số điện thoại */}
+                    <TableCell>{student.phoneNumber || "N/A"}</TableCell>
+                    {/* Email */}
+                    <TableCell>{student.email}</TableCell>
+                    {/* Địa chỉ */}
+                    <TableCell className="max-w-[200px] truncate">
+                      {student.address || "N/A"}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

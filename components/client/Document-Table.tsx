@@ -67,7 +67,7 @@ const formatDateTime = (dateTimeString: string | Date | undefined): string => {
       typeof dateTimeString === "string"
         ? new Date(dateTimeString)
         : dateTimeString;
-    if (isNaN(dateObj.getTime())) return "Invalid Date";
+    if (Number.isNaN(dateObj.getTime())) return "Invalid Date";
     const options: Intl.DateTimeFormatOptions = {
       day: "2-digit",
       month: "2-digit",
@@ -77,7 +77,7 @@ const formatDateTime = (dateTimeString: string | Date | undefined): string => {
       hour12: false,
     };
     return new Intl.DateTimeFormat("vi-VN", options).format(dateObj);
-  } catch (e) {
+  } catch {
     return "Date Error";
   }
 };
