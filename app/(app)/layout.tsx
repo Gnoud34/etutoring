@@ -17,7 +17,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       >
         <div className="flex flex-col min-h-screen">
           <Navbar />
-          {/* <div className=" mx-auto px-4 sm:px-4 lg:px-4 py-3">
+          {/* <div className="container mx-auto px-4 sm:px-4 lg:px-4 py-3">
             <BreadCrumb />
           </div> */}
           <main className="flex-grow">{children}</main>
