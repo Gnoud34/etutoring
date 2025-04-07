@@ -20,8 +20,15 @@ async function getVerifiedUserIdFromCookie(): Promise<string | null> {
     if (!tokenCookie?.value) return null;
     const payload = jwt.verify(tokenCookie.value, JWT_SECRET) as JwtPayload;
     return payload?.userId ?? null;
-  } catch (error) {
-    console.error("[API Documents GET] Token verification failed:", error);
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      console.error(
+        "[API Documents GET] Token verification failed:",
+        error.message
+      );
+    } else {
+      console.error("[API Documents GET] Token verification failed:", error);
+    }
     return null;
   }
 }
@@ -47,23 +54,26 @@ async function getDocumentById(documentId: string) {
       { success: true, data: document },
       { status: 200 }
     );
-  } catch (error) {
-    console.error("Error fetching document by ID:", error);
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error(`Error fetching document by ID ${documentId}:`, error);
     return NextResponse.json(
       {
         success: false,
         message: "An error occurred while fetching the document.",
-        error: error instanceof Error ? error.message : "Unknown error",
+        error: message,
       },
       { status: 500 }
     );
   }
 }
 
-async function getAllDocumentsForUser(userId: string) {
+async function getAllDocuments() {
+  // Removed userId parameter
   try {
     const documents = await prisma.document.findMany({
-      where: { userId: userId },
+      // where: { userId: userId }, // <<< REMOVED filter by userId
+      where: {}, // Empty where clause to fetch all
       include: {
         author: {
           select: { id: true, fullName: true, email: true, avatarUrl: true },
@@ -75,13 +85,14 @@ async function getAllDocumentsForUser(userId: string) {
       { success: true, data: documents },
       { status: 200 }
     );
-  } catch (error) {
-    console.error("Error fetching documents for user:", error);
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Unknown error";
+    console.error("Error fetching all documents:", error);
     return NextResponse.json(
       {
         success: false,
         message: "An error occurred while fetching documents.",
-        error: error instanceof Error ? error.message : "Unknown error",
+        error: message,
       },
       { status: 500 }
     );
@@ -103,5 +114,5 @@ export async function GET(request: NextRequest) {
   if (documentId) {
     return await getDocumentById(documentId);
   }
-  return await getAllDocumentsForUser(loggedInUserId);
+    return await getAllDocuments(); // <<< UPDATED call
 }

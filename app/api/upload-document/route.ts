@@ -15,16 +15,24 @@ const bucketName = process.env.SUPABASE_DOCUMENTS_BUCKET;
 const JWT_SECRET = process.env.JWT_SECRET;
 
 if (!supabaseUrl || !supabaseServiceKey) {
-  throw new Error("Supabase configuration is missing.");
+  console.error("CRITICAL ERROR: Supabase URL or Service Key is missing.");
 }
-const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+const supabaseAdmin =
+  supabaseUrl && supabaseServiceKey
+    ? createClient(supabaseUrl, supabaseServiceKey)
+    : null;
 
 interface JwtPayload {
   userId: string;
-  [key: string]: unknown; 
+  role: string;
+  [key: string]: unknown;
+}
+interface AuthInfo {
+  userId: string;
+  role: string;
 }
 
-async function getVerifiedUserIdFromCookie(): Promise<string | null> {
+async function verifyAndGetAuthInfo(): Promise<AuthInfo | null> {
   if (!JWT_SECRET) {
     console.error("[API Upload Doc] JWT_SECRET missing.");
     return null;
@@ -34,39 +42,55 @@ async function getVerifiedUserIdFromCookie(): Promise<string | null> {
     const tokenCookie = (await cookieStore).get("session_token");
     if (!tokenCookie?.value) return null;
     const payload = jwt.verify(tokenCookie.value, JWT_SECRET) as JwtPayload;
-    return payload?.userId ?? null;
-  } catch (error) {
-    console.error("[API Upload Doc] Token verification failed:", error);
+    if (payload?.userId && payload?.role) {
+      return { userId: payload.userId, role: payload.role };
+    }
+    console.warn("[API Upload Doc] JWT payload missing userId or role");
+    return null;
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      console.error(
+        "[API Upload Doc] Token verification failed:",
+        error.message
+      );
+    } else {
+      console.error("[API Upload Doc] Token verification failed:", error);
+    }
     return null;
   }
 }
 
 export async function POST(req: NextRequest) {
-  if (!supabaseUrl || !supabaseServiceKey || !bucketName || !JWT_SECRET) {
+  if (!supabaseAdmin || !bucketName || !JWT_SECRET) {
+    // Check all required config inside handler
     return NextResponse.json(
       { success: false, message: "Server configuration error." },
       { status: 500 }
     );
   }
 
-  let userId: string;
-  try {
-    userId = (await getVerifiedUserIdFromCookie()) ?? "";
-    if (!userId) {
-      return NextResponse.json(
-        { success: false, message: "Authentication required." },
-        { status: 401 }
-      );
-    }
-  } catch {
+  const authInfo = await verifyAndGetAuthInfo();
+  if (!authInfo) {
     return NextResponse.json(
-      { success: false, message: "Authentication failed." },
+      { success: false, message: "Authentication required." },
       { status: 401 }
     );
   }
+  const { userId, role } = authInfo;
 
-  const maxSize = 50 * 1024 * 1024; 
+  if (role !== "ADMIN" && role !== "TUTOR") {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Forbidden: Insufficient privileges to upload documents.",
+      },
+      { status: 403 }
+    );
+  }
+
+  const maxSize = 50 * 1024 * 1024;
   let storagePath: string | null = null;
+
   try {
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
@@ -88,14 +112,13 @@ export async function POST(req: NextRequest) {
     const allowedTypes = [
       "application/pdf",
       "application/msword",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document", // docx
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
       "application/vnd.ms-excel",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", // xlsx
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "application/vnd.ms-powerpoint",
-      "application/vnd.openxmlformats-officedocument.presentationml.presentation", // pptx
-      "text/plain", // txt
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "text/plain",
     ];
-    const maxSize = 50 * 1024 * 1024; // 50MB
 
     if (!allowedTypes.includes(file.type)) {
       return NextResponse.json(
@@ -125,7 +148,7 @@ export async function POST(req: NextRequest) {
     const fileBuffer = await file.arrayBuffer();
 
     const { data: uploadData, error: uploadError } = await supabaseAdmin.storage
-      .from(bucketName || "")
+      .from(bucketName)
       .upload(storagePath, fileBuffer, {
         contentType: file.type,
         upsert: false,
@@ -136,7 +159,7 @@ export async function POST(req: NextRequest) {
         `Supabase Storage upload error for user ${userId}:`,
         uploadError
       );
-      storagePath = null; 
+      storagePath = null;
       return NextResponse.json(
         {
           success: false,
@@ -166,7 +189,7 @@ export async function POST(req: NextRequest) {
 
     if (!publicUrl) {
       console.warn(
-        `[API Upload Doc] Could not get public URL for path ${storagePath}.`
+        `[API Upload Doc] Could not get public URL for path ${storagePath}. Attempting rollback.`
       );
       await supabaseAdmin.storage
         .from(bucketName)
@@ -184,7 +207,7 @@ export async function POST(req: NextRequest) {
     const dataToSave = {
       userId: userId,
       fileName: desiredFileName.trim(),
-      documentUrl: publicUrl, 
+      documentUrl: publicUrl,
     };
 
     let newDocument: { id: string };
@@ -217,7 +240,7 @@ export async function POST(req: NextRequest) {
       },
       { status: 200 }
     );
-  } catch (error) {
+  } catch (error: unknown) {
     console.error("Unexpected Error in Document Upload API:", error);
     if (
       error instanceof Error &&
