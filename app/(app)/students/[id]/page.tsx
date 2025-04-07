@@ -1,5 +1,3 @@
-// File: /app/(app)/students/[id]/page.tsx
-// Final version: Comments removed, text/locales translated to English.
 "use client";
 
 import { useState, useEffect } from "react";
@@ -320,15 +318,15 @@ export default function StudentDetailPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[60px] pl-10">Avatar</TableHead>
-                    <TableHead className="pl-10">Full Name</TableHead>
+                    <TableHead className="w-[60px] pl-4">Avatar</TableHead>
+                    <TableHead className="pl-2">Full Name</TableHead>
                     <TableHead>Email</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {student.tutors.map((tutor) => (
                     <TableRow key={tutor.id}>
-                      <TableCell className="pl-10">
+                      <TableCell className="pl-4">
                         <Avatar className="h-9 w-9 border">
                           <AvatarImage
                             src={tutor.avatarUrl ?? undefined}
@@ -339,7 +337,7 @@ export default function StudentDetailPage() {
                           </AvatarFallback>
                         </Avatar>
                       </TableCell>
-                      <TableCell className="font-medium pl-10">
+                      <TableCell className="font-medium pl-2">
                         <Link
                           href={`/tutors/${tutor.id}`}
                           className="hover:underline hover:text-primary"
