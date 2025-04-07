@@ -152,10 +152,10 @@ export default function TutorsTable() {
                         />
                       </div>
                     </TableCell>
-                    <TableCell className="font-bold pl-6 text-primary">
+                    <TableCell className="font-bold pl-6">
                       <Link
                         href={`/tutors/${tutor.id}`}
-                        className="hover:underline hover:text-primary"
+                        className="hover:text-primary"
                       >
                         {tutor.fullName}
                       </Link>
@@ -165,12 +165,15 @@ export default function TutorsTable() {
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
                       {tutor.dateOfBirth
-                        ? typeof tutor.dateOfBirth === "string"
-                          ? tutor.dateOfBirth
-                          : tutor.dateOfBirth instanceof Date
-                          ? tutor.dateOfBirth.toLocaleDateString()
-                          : new Date(tutor.dateOfBirth).toLocaleDateString()
-                        : "N/A"}
+                        ? new Date(tutor.dateOfBirth).toLocaleDateString(
+                          "vi-VN",
+                          {
+                            year: "numeric",
+                            month: "2-digit",
+                            day: "2-digit",
+                          }
+                        )
+                      : "N/A"}
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">
                       <a
