@@ -21,6 +21,7 @@ import {
   ChevronDown,
   Check,
   X,
+  Edit,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,7 +30,7 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-} from "@/components/ui/card"; // Removed CardFooter import as it wasn't used
+} from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -46,23 +47,20 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Separator } from "@/components/ui/separator"; // Added Separator import
+import { Separator } from "@/components/ui/separator";
 
 // --- Types ---
 type UserRole = "ADMIN" | "TUTOR" | "STUDENT" | null;
-
 interface CurrentUserData {
   id: string;
   role: UserRole;
 }
-
 interface UserInfo {
   id: string;
   fullName: string | null;
   avatarUrl?: string | null;
   email?: string;
 }
-
 interface ScheduleDetailData {
   id: string;
   startTime: string | Date;
@@ -91,7 +89,6 @@ const getInitials = (name: string | null | undefined): string => {
 const formatDateTime = (dateTime: string | Date | null | undefined): string => {
   if (!dateTime) return "N/A";
   try {
-    // Use en-GB locale for DD/MM/YYYY HH:MM format
     return new Date(dateTime).toLocaleString("en-GB", {
       day: "2-digit",
       month: "2-digit",
@@ -109,7 +106,6 @@ const renderDetail = (
   fallback = "N/A"
 ): React.ReactNode => {
   if (value === null || value === undefined || value === "") {
-    // Using slightly larger text for fallback in details page
     return (
       <span className="italic text-sm text-muted-foreground">{fallback}</span>
     );
@@ -132,7 +128,6 @@ export default function ScheduleDetailPage() {
   const [isUpdatingAttendance, setIsUpdatingAttendance] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // --- Fetch Data ---
   const fetchData = useCallback(async () => {
     if (!scheduleId) {
       setError("Invalid Schedule ID.");
@@ -191,7 +186,6 @@ export default function ScheduleDetailPage() {
     fetchData();
   }, [fetchData]);
 
-  // --- Attendance Handler ---
   const handleAttendanceUpdate = async (newStatus: boolean) => {
     if (!scheduleId || isUpdatingAttendance) return;
     setIsUpdatingAttendance(true);
@@ -226,7 +220,6 @@ export default function ScheduleDetailPage() {
     }
   };
 
-  // --- Permissions ---
   const canMarkAttendance = useMemo(() => {
     if (!currentUser || !schedule?.tutorStudent?.Tutor) return false;
     return (
@@ -236,7 +229,17 @@ export default function ScheduleDetailPage() {
     );
   }, [currentUser, schedule]);
 
-  // --- Attendance Display Helper ---
+  const isAdmin = useMemo(() => currentUser?.role === "ADMIN", [currentUser]);
+
+  const isScheduleInFuture = useMemo(() => {
+    if (!schedule?.endTime) return false;
+    try {
+      return new Date(schedule.endTime) > new Date();
+    } catch {
+      return false;
+    }
+  }, [schedule]);
+
   const getAttendanceDisplay = (
     status: boolean | null
   ): {
@@ -328,34 +331,57 @@ export default function ScheduleDetailPage() {
 
   return (
     <div className="container mx-auto p-4 lg:p-6 space-y-6">
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => router.back()}
-        className="mb-4 inline-flex items-center gap-1.5"
-      >
-        <ArrowLeft size={14} /> Back to List
-      </Button>
+      <div className="flex justify-between items-center mb-4">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => router.back()}
+          className="inline-flex items-center gap-1.5"
+        >
+          <ArrowLeft size={14} /> Back to List
+        </Button>
 
-      {/* Card 1: Refactored Info + Attendance */}
+        {isAdmin && isScheduleInFuture && (
+          <Button variant="secondary" size="sm" asChild>
+            <Link href={`/schedules/edit/${scheduleId}`}>
+              <Edit className="mr-1.5 h-4 w-4" /> Edit Schedule
+            </Link>
+          </Button>
+        )}
+        {isAdmin && !isScheduleInFuture && (
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled
+            title="Cannot edit past schedules"
+          >
+            <Edit className="mr-1.5 h-4 w-4" /> Edit Schedule
+          </Button>
+        )}
+      </div>
+
+      {/* Card 1: Info + Attendance */}
       <Card>
         <CardContent className="p-5 sm:p-6 space-y-5">
           {/* Tutor & Student Info Section */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
             <div className="flex items-start gap-3">
+              {" "}
               <Avatar className="h-10 w-10 border mt-0.5">
+                {" "}
                 {tutor?.avatarUrl && (
                   <AvatarImage
                     src={tutor.avatarUrl}
                     alt={tutor.fullName ?? "T"}
                   />
-                )}
-                <AvatarFallback>{getInitials(tutor?.fullName)}</AvatarFallback>
-              </Avatar>
+                )}{" "}
+                <AvatarFallback>{getInitials(tutor?.fullName)}</AvatarFallback>{" "}
+              </Avatar>{" "}
               <div className="space-y-0.5">
+                {" "}
                 <span className="text-xs text-muted-foreground block">
                   Tutor
-                </span>
+                </span>{" "}
                 {tutor ? (
                   <Link
                     href={`/tutors/${tutor.id}`}
@@ -365,25 +391,28 @@ export default function ScheduleDetailPage() {
                   </Link>
                 ) : (
                   renderDetail(null)
-                )}
-              </div>
+                )}{" "}
+              </div>{" "}
             </div>
             <div className="flex items-start gap-3">
+              {" "}
               <Avatar className="h-10 w-10 border mt-0.5">
+                {" "}
                 {student?.avatarUrl && (
                   <AvatarImage
                     src={student.avatarUrl}
                     alt={student.fullName ?? "S"}
                   />
-                )}
+                )}{" "}
                 <AvatarFallback>
                   {getInitials(student?.fullName)}
-                </AvatarFallback>
-              </Avatar>
+                </AvatarFallback>{" "}
+              </Avatar>{" "}
               <div className="space-y-0.5">
+                {" "}
                 <span className="text-xs text-muted-foreground block">
                   Student
-                </span>
+                </span>{" "}
                 {student ? (
                   <Link
                     href={`/students/${student.id}`}
@@ -393,45 +422,45 @@ export default function ScheduleDetailPage() {
                   </Link>
                 ) : (
                   renderDetail(null)
-                )}
-              </div>
+                )}{" "}
+              </div>{" "}
             </div>
           </div>
-
           <Separator />
-
           {/* Time & Note Section */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4">
             <div className="flex items-center gap-3">
-              <Clock className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-              <span className="text-sm font-medium w-16 shrink-0">Start:</span>
+              {" "}
+              <Clock className="h-4 w-4 text-muted-foreground flex-shrink-0" />{" "}
+              <span className="text-sm font-medium w-16 shrink-0">Start:</span>{" "}
               <span className="text-sm font-medium">
                 {formatDateTime(startTime)}
-              </span>
+              </span>{" "}
             </div>
             <div className="flex items-center gap-3">
-              <Clock className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-              <span className="text-sm font-medium w-16 shrink-0">End:</span>
+              {" "}
+              <Clock className="h-4 w-4 text-muted-foreground flex-shrink-0" />{" "}
+              <span className="text-sm font-medium w-16 shrink-0">End:</span>{" "}
               <span className="text-sm font-medium">
                 {formatDateTime(endTime)}
-              </span>
+              </span>{" "}
             </div>
             <div className="flex items-start gap-3 sm:col-span-2 pt-1">
-              <StickyNote className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
-              <span className="text-sm font-medium w-16 shrink-0">Note:</span>
+              {" "}
+              <StickyNote className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />{" "}
+              <span className="text-sm font-medium w-16 shrink-0">Note:</span>{" "}
               <p className="text-sm text-muted-foreground">
                 {renderDetail(note, "No notes.")}
-              </p>
+              </p>{" "}
             </div>
           </div>
-
           <Separator />
-
           {/* Attendance Section */}
           <div className="flex flex-col sm:flex-row items-center sm:justify-between gap-3 pt-1">
             <div className="flex items-center gap-2">
-              <CalendarCheck2 className="h-5 w-5 text-muted-foreground flex-shrink-0" />
-              <span className="font-semibold">Attendance Status:</span>
+              {" "}
+              <CalendarCheck2 className="h-5 w-5 text-muted-foreground flex-shrink-0" />{" "}
+              <span className="font-semibold">Attendance Status:</span>{" "}
             </div>
             <div className="flex-shrink-0">
               {canMarkAttendance ? (
@@ -452,11 +481,11 @@ export default function ScheduleDetailPage() {
                       {isUpdatingAttendance ? (
                         <Loader2 className="h-4 w-4 animate-spin mx-auto" />
                       ) : (
-                        <>
-                          {" "}
-                          <span>{attendanceInfo.text}</span>{" "}
-                          <ChevronDown className="h-3 w-3 ml-1 opacity-50" />{" "}
-                        </>
+                        /* FIX: Wrapped in single span */
+                        <span className="flex items-center justify-between w-full">
+                          <span>{attendanceInfo.text}</span>
+                          <ChevronDown className="h-3 w-3 ml-1 opacity-50" />
+                        </span>
                       )}
                     </Button>
                   </DropdownMenuTrigger>
@@ -466,16 +495,18 @@ export default function ScheduleDetailPage() {
                       disabled={isUpdatingAttendance || attendance === true}
                       className="focus:bg-green-100/50 focus:text-green-700"
                     >
+                      {" "}
                       <Check className="mr-2 h-4 w-4 text-green-600" />{" "}
-                      <span>Present</span>
+                      <span>Present</span>{" "}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onSelect={() => handleAttendanceUpdate(false)}
                       disabled={isUpdatingAttendance || attendance === false}
                       className="focus:bg-red-100/50 focus:text-red-700"
                     >
+                      {" "}
                       <X className="mr-2 h-4 w-4 text-red-600" />{" "}
-                      <span>Absent</span>
+                      <span>Absent</span>{" "}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -484,7 +515,8 @@ export default function ScheduleDetailPage() {
                   variant={attendanceInfo.variant}
                   className={cn("text-sm", attendanceInfo.className)}
                 >
-                  {attendanceInfo.text}
+                  {" "}
+                  {attendanceInfo.text}{" "}
                 </Badge>
               )}
             </div>
@@ -495,33 +527,37 @@ export default function ScheduleDetailPage() {
       {/* Card 2: Meeting Iframe */}
       <Card>
         <CardHeader>
+          {" "}
           <CardTitle className="flex items-center gap-2">
-            <Video className="h-5 w-5 text-primary" /> Meeting Room
-          </CardTitle>
+            {" "}
+            <Video className="h-5 w-5 text-primary" /> Meeting Room{" "}
+          </CardTitle>{" "}
           <CardDescription>
             Join the online session directly here.
-          </CardDescription>
+          </CardDescription>{" "}
         </CardHeader>
         <CardContent>
+          {" "}
           {meetingUrl ? (
             <iframe
               src={meetingUrl}
               title="Online Meeting Room"
               allow="camera; microphone; fullscreen; speaker; display-capture"
               allowFullScreen
-              className="w-full aspect-video border-0 rounded-md bg-muted" // Use aspect-video for responsive height
+              className="w-full aspect-video border-0 rounded-md bg-muted"
             >
-              Your browser does not support iframes. Please open the meeting
-              link directly:
+              {" "}
+              Your browser does not support iframes.{" "}
               <a href={meetingUrl} target="_blank" rel="noopener noreferrer">
                 {meetingUrl}
-              </a>
+              </a>{" "}
             </iframe>
           ) : (
             <div className="text-center py-10 text-muted-foreground italic">
-              No meeting link is available for this schedule.
+              {" "}
+              No meeting link is available for this schedule.{" "}
             </div>
-          )}
+          )}{" "}
         </CardContent>
       </Card>
     </div>
