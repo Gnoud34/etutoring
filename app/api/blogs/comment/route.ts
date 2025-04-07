@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let validatedBodyData;
+  let validatedBodyData: z.infer<typeof createCommentSchema>;
   try {
     const body = await request.json();
     const validationResult = createCommentSchema.safeParse(body);
@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
     validatedBodyData = validationResult.data;
   } catch (error) {
     return NextResponse.json(
-      { success: false, message: "Invalid request body." },
+      { success: false, message: "Invalid request body.", error },
       { status: 400 }
     );
   }

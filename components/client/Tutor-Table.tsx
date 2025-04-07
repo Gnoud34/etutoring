@@ -1,307 +1,263 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useState, useEffect } from "react";
+import { Loader2, Search, Users } from "lucide-react";
 import {
-    Edit,
-    MoreHorizontal,
-    Trash,
-    Loader2,
-    Search,
-    Eye,
-} from "lucide-react";
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
+import Image from "next/image";
+
+const DEFAULT_AVATAR =
+  "https://supabase.digii.vn/storage/v1/object/public/image/default_avatar.jpeg";
+
+interface StudentInfo {
+  id: string;
+  fullName: string | null;
+  avatarUrl?: string | null;
+  email?: string;
+}
 
 interface Tutor {
-    id: string;
-    fullName: string | null;
-    phoneNumber: string | null;
-    email: string;
-    address: string | null;
-    avatarUrl?: string | null;
-    isSelected?: boolean;
-    role?: string;
+  id: string;
+  fullName: string | null;
+  gender: string | null;
+  dateOfBirth: string | Date | null;
+  phoneNumber: string | null;
+  email: string;
+  address: string | null;
+  createdAt: string | Date;
+  avatarUrl?: string | null;
+  role?: string;
+  students: StudentInfo[];
 }
 
 export default function TutorsTable() {
-    const router = useRouter();
-    const [searchTerm, setSearchTerm] = useState("");
-    const [tutors, setTutors] = useState<Tutor[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [isPending, startTransition] = useTransition();
-    const [isAllSelected, setIsAllSelected] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [tutors, setTutors] = useState<Tutor[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-    useEffect(() => {
-        async function fetchTutors() {
-            try {
-                const response = await fetch("/api/users");
-                if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
-                const data = await response.json();
-                // Filter only students
-                const tutorUsers = data.users.filter(user => user.role === "TUTOR");
-                setTutors(tutorUsers.map(tutor => ({ ...tutor, isSelected: false })));
-            } catch (error) {
-                toast.error("Failed to fetch tutors");
-            } finally {
-                setIsLoading(false);
-            }
+  useEffect(() => {
+    async function fetchTutors() {
+      setIsLoading(true);
+      try {
+        const response = await fetch("/api/tutors");
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Failed to fetch tutors");
         }
-        fetchTutors();
-    }, []);
-
-    const filteredTutors = tutors.filter(
-        (tutor) =>
-            tutor.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            tutor.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            tutor.phoneNumber?.includes(searchTerm)
-    );
-
-    const handleSingleDelete = async (id: string) => {
-        startTransition(async () => {
-            try {
-                const response = await fetch(`/api/users/${id}`, {
-                    method: "DELETE",
-                });
-
-                if (!response.ok) {
-                    const errorData = await response.json();
-                    throw new Error(errorData.message || "Failed to delete tutor");
-                }
-
-                // Remove the deleted student from the list
-                setTutors(tutors.filter((tutor) => tutor.id !== id));
-
-                toast.success("Tutor deleted successfully");
-            } catch (error) {
-                toast.error(error instanceof Error ? error.message : "Failed to delete tutor");
-            }
-        });
-    };
-
-    const handleBulkDelete = async () => {
-        const selectedIds = selectedTutors.map((tutor) => tutor.id);
-
-        // Confirm before bulk deletion
-        const confirmed = window.confirm(`Are you sure you want to delete ${selectedIds.length} tutors?`);
-
-        if (confirmed) {
-            startTransition(async () => {
-                try {
-                    const response = await fetch("/api/users/bulk-delete", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                        body: JSON.stringify({ userIds: selectedIds })
-                    });
-
-                    if (!response.ok) {
-                        const errorData = await response.json();
-                        throw new Error(errorData.message || "Failed to delete tutors");
-                    }
-
-                    const result = await response.json();
-
-                    // Remove deleted students from the list
-                    setTutors(tutors.filter(tutor => !tutor.isSelected));
-
-                    // Reset selection
-                    setIsAllSelected(false);
-
-                    toast.success(`${result.deletedCount} tutors deleted successfully`);
-                } catch (error) {
-                    toast.error(error instanceof Error ? error.message : "Bulk deletion failed");
-                }
-            });
-        }
-    };
-
-    const handleView = (id: string) => {
-        router.push(`/tutors/${id}`);
-    };
-
-    const handleEdit = (id: string) => {
-        router.push(`/tutors/${id}?edit=true`);
-    };
-
-    const handleSelectAll = () => {
-        const newIsAllSelected = !isAllSelected;
-        setIsAllSelected(newIsAllSelected);
-        setTutors(
-            tutors.map((tutor) => ({
-                ...tutor,
-                isSelected: newIsAllSelected,
-            }))
+        const tutorUsers = result.data as Tutor[];
+        setTutors(tutorUsers);
+      } catch (error) {
+        console.error("Failed to fetch tutors:", error);
+        toast.error(
+          error instanceof Error ? error.message : "Could not load tutor list."
         );
-    };
-
-    const handleIndividualSelect = (id: string) => {
-        const updatedTutors = tutors.map((tutor) =>
-            tutor.id === id
-                ? { ...tutor, isSelected: !tutor.isSelected }
-                : tutor
-        );
-        setTutors(updatedTutors);
-
-        // Check if all students are selected
-        const allSelected = updatedTutors.every((tutor) => tutor.isSelected);
-        setIsAllSelected(allSelected);
-    };
-
-    const selectedTutors = tutors.filter((tutor) => tutor.isSelected);
-
-    if (isLoading) {
-        return <div>Loading...</div>;
+      } finally {
+        setIsLoading(false);
+      }
     }
+    fetchTutors();
+  }, []);
 
+  const filteredTutors = tutors.filter(
+    (tutor) =>
+      tutor.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      tutor.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      tutor.phoneNumber?.includes(searchTerm)
+  );
+
+  if (isLoading) {
     return (
-        <div className="space-y-4">
-            {selectedTutors.length > 0 && (
-                <div className="flex items-center space-x-4 p-2 bg-secondary rounded-md">
-                    <span>{selectedTutors.length} sinh viên được chọn</span>
-                    <Button
-                        variant="destructive"
-                        size="sm"
-                        disabled={isPending}
-                        onClick={handleBulkDelete}
-                    >
-                        {isPending ? (
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        ) : (
-                            "Xóa các giáo viên đã chọn"
-                        )}
-                    </Button>
-                </div>
-            )}
-
-            <div className="relative">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                    placeholder="Tìm kiếm giáo viên..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-9 max-w-sm bg-background"
-                />
-            </div>
-            <div className="rounded-md border bg-background shadow-sm">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead className="w-[50px]">
-                                <Checkbox
-                                    checked={isAllSelected}
-                                    onCheckedChange={handleSelectAll}
-                                />
-                            </TableHead>
-                            <TableHead className="w-[100px]">Hình ảnh</TableHead>
-                            <TableHead>Tên</TableHead>
-                            <TableHead>Số điện thoại</TableHead>
-                            <TableHead>Email</TableHead>
-                            <TableHead>Địa chỉ</TableHead>
-                            <TableHead className="w-[100px]">Thao tác</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {filteredTutors.map((tutor) => (
-                            <TableRow key={tutor.id}>
-                                <TableCell>
-                                    <Checkbox
-                                        checked={tutor.isSelected}
-                                        onCheckedChange={() => handleIndividualSelect(tutor.id)}
-                                    />
-                                </TableCell>
-                                <TableCell>
-                                    <div className="relative h-12 w-12 overflow-hidden rounded-md">
-                                        {tutor.avatarUrl ? (
-                                            <Image
-                                                src={tutor.avatarUrl}
-                                                alt={tutor.fullName || "Tutor Avatar"}
-                                                width={50}
-                                                height={50}
-                                                className="object-cover rounded-md"
-                                            />
-                                        ) : (
-                                            <Image
-                                                src="https://supabase.digii.vn/storage/v1/object/public/image/default_avatar.jpeg"
-                                                alt="Default Avatar"
-                                                width={50}
-                                                height={50}
-                                                className="object-cover rounded-md"
-                                            />
-                                        )}
-                                    </div>
-                                </TableCell>
-
-                                <TableCell className="font-medium">
-                                    <Link
-                                        href={`/tutors/${tutor.id}`}
-                                        className="hover:underline"
-                                    >
-                                        {tutor.fullName}
-                                    </Link>
-                                </TableCell>
-                                <TableCell>{tutor.phoneNumber || "N/A"}</TableCell>
-                                <TableCell>{tutor.email}</TableCell>
-                                <TableCell>{tutor.address || "N/A"}</TableCell>
-                                <TableCell>
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button
-                                                variant="ghost"
-                                                className="h-8 w-8 p-0"
-                                                disabled={isPending}
-                                            >
-                                                {isPending ? (
-                                                    <Loader2 className="h-4 w-4 animate-spin" />
-                                                ) : (
-                                                    <MoreHorizontal className="h-4 w-4" />
-                                                )}
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <DropdownMenuItem onClick={() => handleView(tutor.id)}>
-                                                <Eye className="mr-2 h-4 w-4" />
-                                                Xem chi tiết
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem onClick={() => handleEdit(tutor.id)}>
-                                                <Edit className="mr-2 h-4 w-4" />
-                                                Chỉnh sửa
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem
-                                                className="text-destructive"
-                                                onClick={() => handleSingleDelete(tutor.id)}
-                                                disabled={isPending}
-                                            >
-                                                <Trash className="mr-2 h-4 w-4" />
-                                                Xóa
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </div>
-        </div>
+      <div className="flex justify-center items-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <p className="ml-2">Loading tutor list...</p>
+      </div>
     );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Tutor List</CardTitle>
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
+          <div className="relative w-full sm:w-72">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search tutors..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9 w-full"
+            />
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        {filteredTutors.length === 0 && !isLoading && (
+          <div className="text-center py-10 text-muted-foreground">
+            No matching tutors found.
+          </div>
+        )}
+        {filteredTutors.length > 0 && (
+          <div className="rounded-md border">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="pl-6 font-bold">Avatar</TableHead>
+                  <TableHead className="pl-6 font-bold">Name</TableHead>
+                  <TableHead className="hidden lg:table-cell font-bold">
+                    Gender
+                  </TableHead>
+                  <TableHead className="hidden md:table-cell  font-bold">
+                    Date of Birth
+                  </TableHead>
+                  <TableHead className="hidden sm:table-cell font-bold">
+                    Phone
+                  </TableHead>
+                  <TableHead className="font-bold">Email</TableHead>
+                  <TableHead className="hidden md:table-cell font-bold">
+                    Address
+                  </TableHead>
+                  <TableHead className="hidden xl:table-cell text-center font-bold">
+                    Students
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredTutors.map((tutor) => (
+                  <TableRow key={tutor.id}>
+                    <TableCell className="pl-4 py-1">
+                      <div className="relative h-10 w-10">
+                        <Image
+                          src={tutor.avatarUrl || DEFAULT_AVATAR}
+                          alt={tutor.fullName || "Tutor Avatar"}
+                          fill
+                          sizes="40px"
+                          className="rounded-md object-cover border"
+                        />
+                      </div>
+                    </TableCell>
+                    <TableCell className="font-bold pl-6 text-primary">
+                      <Link
+                        href={`/tutors/${tutor.id}`}
+                        className="hover:underline hover:text-primary"
+                      >
+                        {tutor.fullName}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell">
+                      {tutor.gender}
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      {tutor.dateOfBirth
+                        ? typeof tutor.dateOfBirth === "string"
+                          ? tutor.dateOfBirth
+                          : tutor.dateOfBirth instanceof Date
+                          ? tutor.dateOfBirth.toLocaleDateString()
+                          : new Date(tutor.dateOfBirth).toLocaleDateString()
+                        : "N/A"}
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell">
+                      <a
+                        href={`tel:${tutor.phoneNumber}`}
+                        className="hover:underline text-primary"
+                      >
+                        {tutor.phoneNumber}
+                      </a>
+                    </TableCell>
+                    <TableCell>
+                      <a
+                        href={`tel:${tutor.email}`}
+                        className="hover:underline text-primary"
+                      >
+                        {tutor.email}
+                      </a>
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell max-w-[180px] truncate">
+                      {tutor.address}
+                    </TableCell>
+                    <TableCell className="hidden xl:table-cell text-center">
+                      <HoverCard>
+                        <HoverCardTrigger className="inline-block cursor-pointer">
+                          <Badge
+                            variant="secondary"
+                            className="flex items-center justify-center gap-1 w-fit mx-auto px-2.5 py-0.5"
+                          >
+                            <Users className="h-3 w-3" />
+                            {tutor.students?.length ?? 0}
+                          </Badge>
+                        </HoverCardTrigger>
+                        <HoverCardContent
+                          className="w-auto p-3"
+                          side="top"
+                          align="start"
+                        >
+                          <div className="text-sm font-medium mb-2 border-b pb-1">
+                            Assigned Students ({tutor.students?.length ?? 0}):
+                          </div>
+                          {tutor.students && tutor.students.length > 0 ? (
+                            <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                              {tutor.students.map((student) =>
+                                student ? (
+                                  <div
+                                    key={student.id}
+                                    className="flex items-center gap-2 text-xs p-1 rounded hover:bg-muted/50"
+                                  >
+                                    <div className="relative h-8 w-8 shrink-0">
+                                      <Image
+                                        src={
+                                          student.avatarUrl || DEFAULT_AVATAR
+                                        }
+                                        alt={student.fullName || "Student"}
+                                        fill
+                                        sizes="32px"
+                                        className="rounded-full object-cover border"
+                                      />
+                                    </div>
+                                    <div className="flex flex-col items-start">
+                                      <span className="font-medium truncate max-w-[150px]">
+                                        {student.fullName || "N/A"}
+                                      </span>
+                                      {student.email && (
+                                        <span className="text-muted-foreground truncate max-w-[150px]">
+                                          {student.email}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                ) : null
+                              )}
+                            </div>
+                          ) : (
+                            <p className="text-xs text-muted-foreground italic text-center py-2">
+                              No students assigned.
+                            </p>
+                          )}
+                        </HoverCardContent>
+                      </HoverCard>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
 }
