@@ -3,7 +3,7 @@
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import {
   BookOpen,
   Calendar,
@@ -52,14 +52,44 @@ import {
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 
-const navItems = [
-  { href: "/", label: "Home", icon: LayoutDashboard },
-  { href: "/students", label: "Students", icon: Users },
-  { href: "/tutors", label: "Tutors", icon: UserCheck },
-  { href: "/schedules", label: "Schedules", icon: Calendar },
-  { href: "/documents", label: "Documents", icon: FileText },
-  { href: "/blogs", label: "Blogs", icon: BookOpen },
-  { href: "/chat", label: "Chat", icon: MessageSquare },
+const baseNavItems = [
+  {
+    href: "/",
+    label: "Home",
+    icon: LayoutDashboard,
+    roles: ["ADMIN", "TUTOR", "STUDENT"],
+  },
+  {
+    href: "/students",
+    label: "Students",
+    icon: Users,
+    roles: ["ADMIN", "TUTOR"],
+  },
+  { href: "/tutors", label: "Tutors", icon: UserCheck, roles: ["ADMIN"] },
+  {
+    href: "/schedules",
+    label: "Schedules",
+    icon: Calendar,
+    roles: ["ADMIN", "TUTOR", "STUDENT"],
+  },
+  {
+    href: "/documents",
+    label: "Documents",
+    icon: FileText,
+    roles: ["ADMIN", "TUTOR", "STUDENT"],
+  }, // No sublinks needed
+  {
+    href: "/blogs",
+    label: "Blogs",
+    icon: BookOpen,
+    roles: ["ADMIN", "TUTOR", "STUDENT"],
+  }, // No sublinks needed
+  {
+    href: "/chat",
+    label: "Chat",
+    icon: MessageSquare,
+    roles: ["ADMIN", "TUTOR", "STUDENT"],
+  },
 ];
 
 type User = {
@@ -84,7 +114,7 @@ const getInitials = (name?: string) => {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { theme, setTheme, resolvedTheme } = useTheme();
+  const { setTheme, resolvedTheme } = useTheme();
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [isLoadingUser, setIsLoadingUser] = useState(true);
@@ -113,8 +143,7 @@ export default function Navbar() {
         } else {
           setUser(null);
         }
-      } catch (error) {
-        console.error("Navbar fetchUser error:", error);
+      } catch  {
         setUser(null);
       } finally {
         setIsLoadingUser(false);
@@ -136,12 +165,21 @@ export default function Navbar() {
     }
   };
 
+  const userRole = user?.role;
+
+  const visibleNavItems = useMemo(() => {
+    if (!userRole) return [];
+    return baseNavItems.filter((item) => item.roles.includes(userRole));
+  }, [userRole]);
+
   const MobileNavLink = ({
     href,
     children,
+    className,
   }: {
     href: string;
     children: React.ReactNode;
+    className?: string;
   }) => (
     <SheetClose asChild>
       <Link
@@ -150,7 +188,8 @@ export default function Navbar() {
           "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
           pathname === href
             ? "bg-muted text-primary font-semibold"
-            : "text-muted-foreground hover:bg-muted/10 hover:text-primary"
+            : "text-muted-foreground hover:bg-muted/50 hover:text-primary",
+          className
         )}
       >
         {children}
@@ -159,7 +198,7 @@ export default function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/35 backdrop-blur supports-[backdrop-filter]:bg-background/20">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="flex h-14 w-full items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3 md:gap-4">
           <div className="lg:hidden">
@@ -195,8 +234,7 @@ export default function Navbar() {
                   </SheetTitle>
                 </SheetHeader>
                 <nav className="flex flex-col gap-1 p-2 flex-grow">
-                  {navItems.map((item) => (
-                    // biome-ignore lint/style/useTemplate: <explanation>
+                  {visibleNavItems.map((item) => (
                     <MobileNavLink key={"mobile-" + item.href} href={item.href}>
                       <item.icon className="h-4 w-4" />
                       {item.label}
@@ -272,7 +310,7 @@ export default function Navbar() {
           <nav className="hidden lg:flex">
             <NavigationMenu>
               <NavigationMenuList className="gap-1">
-                {navItems.map((item) => (
+                {visibleNavItems.map((item) => (
                   <NavigationMenuItem key={item.href}>
                     <Link href={item.href} legacyBehavior passHref>
                       <NavigationMenuLink
@@ -316,7 +354,7 @@ export default function Navbar() {
                   onCheckedChange={(checked) =>
                     setTheme(checked ? "dark" : "light")
                   }
-                  aria-label="Chuyển đổi chế độ sáng/tối"
+                  aria-label="Toggle theme"
                 />
               </>
             )}
@@ -391,7 +429,7 @@ export default function Navbar() {
               </DropdownMenu>
             ) : (
               <Button
-                className="hidden sm:flex bg-primary text-white"
+                className="hidden sm:flex"
                 variant="outline"
                 size="sm"
                 onClick={() => router.push("/login")}

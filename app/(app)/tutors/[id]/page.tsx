@@ -1,229 +1,417 @@
-'use client'
+"use client";
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import Image from "next/image";
-import { ArrowLeft, CalendarDays } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, CalendarDays, Users } from "lucide-react";
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@/components/ui/table";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "sonner";
 
-// ... (Interfaces Student, Tutor không đổi) ...
-interface Student {
-    id: string;
-    studentId: string;
-    fullName: string;
-    email: string;
+interface StudentInfo {
+  id: string;
+  fullName: string | null;
+  avatarUrl?: string | null;
+  email: string;
 }
 
 interface Schedule {
-    id: string;
-    startTime: string;
-    endTime: string;
-    attendance: boolean | null;
-    note: string | null;
+  id: string;
+  startTime: string;
+  endTime: string;
+  attendance: boolean | null;
+  note: string | null;
 }
-
 
 interface Tutor {
-    id: string;
-    fullName: string;
-    gender: string | null;
-    dateOfBirth: string | null;
-    phoneNumber: string | null;
-    address: string | null;
-    email: string;
-    avatarUrl: string | null;
-    students: Student[];
-    schedules: Schedule[];
+  id: string;
+  fullName: string | null;
+  gender: string | null;
+  dateOfBirth: string | null;
+  phoneNumber: string | null;
+  address: string | null;
+  email: string;
+  avatarUrl: string | null;
+  students: StudentInfo[];
+  schedules: Schedule[];
 }
 
+const getInitials = (name: string | null | undefined) => {
+  if (!name) return "?";
+  const names = name.trim().split(" ");
+  if (names.length === 1) return names[0][0]?.toUpperCase() || "?";
+  return (
+    (names[0][0]?.toUpperCase() || "") +
+    (names[names.length - 1][0]?.toUpperCase() || "")
+  );
+};
+
+const formattedDateOfBirth = (dateString: string | null) =>
+  dateString
+    ? new Date(dateString).toLocaleDateString("en-GB", {
+        // Use en-GB for DD/MM/YYYY
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      })
+    : null;
+
+const renderDetail = (
+  value: string | number | null | undefined,
+  fallback = "N/A"
+) => {
+  if (value === null || value === undefined || value === "") {
+    return (
+      <span className="italic text-xs text-muted-foreground">{fallback}</span>
+    );
+  }
+  if (typeof value === "string" || typeof value === "number") return value;
+  return fallback;
+};
+
 export default function TutorDetailPage() {
-    const { id } = useParams();
-    const tutorId = Array.isArray(id) ? id[0] : id;
-    const [tutor, setTutor] = useState<Tutor | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+  const { id } = useParams();
+  const tutorId = Array.isArray(id) ? id[0] : id;
+  const router = useRouter();
+  const [tutor, setTutor] = useState<Tutor | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-    // ... (useEffect, Loading/Error states không đổi) ...
-    useEffect(() => {
-        async function fetchTutor() {
-            if (!tutorId) {
-                setIsLoading(false);
-                setError("Tutor ID is missing.");
-                return;
-            };
+  useEffect(() => {
+    async function fetchTutor() {
+      if (!tutorId) {
+        setIsLoading(false);
+        setError("Invalid or missing Tutor ID.");
+        toast.error("Invalid or missing Tutor ID.");
+        return;
+      }
 
-            setIsLoading(true);
-            setError(null);
+      setIsLoading(true);
+      setError(null);
 
-            try {
-                const response = await fetch(`/api/tutors/${tutorId}`);
-                if (!response.ok) {
-                    const errorData = await response.json();
-                    throw new Error(errorData.error || `HTTP error: ${response.status}`);
-                }
-                const data: Tutor = await response.json();
-                setTutor(data);
-            } catch (error) {
-                console.error("Failed to load tutor info", error);
-                setError(error instanceof Error ? error.message : "An unknown error occurred.");
-            } finally {
-                setIsLoading(false);
-            }
+      try {
+        const response = await fetch(`/api/tutors?id=${tutorId}`);
+
+        let result;
+        try {
+          result = await response.json();
+        } catch (jsonError) {
+          console.error("Failed to parse JSON response:", jsonError);
+          throw new Error(
+            `HTTP error ${response.status}: ${response.statusText}. Could not get valid JSON from server.`
+          );
         }
 
-        fetchTutor();
-    }, [tutorId]);
+        if (!response.ok) {
+          const errorMessage = result?.message || response.statusText;
+          throw new Error(`HTTP error ${response.status}: ${errorMessage}`);
+        }
+        if (!result.success) {
+          throw new Error(
+            result.message || "Request failed with no specific error message."
+          );
+        }
 
-    if (isLoading) return <div className="container mx-auto p-4">Loading tutor info...</div>;
-    if (error) return <div className="container mx-auto p-4 text-red-600">Error: {error}</div>;
-    if (!tutor) return <div className="container mx-auto p-4">Tutor not found.</div>;
+        setTutor(result.data as Tutor);
+      } catch (err) {
+        console.error("Failed to load tutor info:", err);
+        const errorMessage =
+          err instanceof Error
+            ? err.message
+            : "An unknown error occurred while fetching tutor data.";
+        setError(errorMessage);
+        toast.error(errorMessage);
+      } finally {
+        setIsLoading(false);
+      }
+    }
 
+    fetchTutor();
+  }, [tutorId]);
 
-    const getInitials = (name: string | null | undefined) => {
-        if (!name) return "?";
-        const names = name.split(' ');
-        if (names.length === 1) return names[0][0]?.toUpperCase() || "?";
-        return (names[0][0]?.toUpperCase() || "") + (names[names.length - 1][0]?.toUpperCase() || "");
-    };
-
-    const formattedDateOfBirth = tutor.dateOfBirth
-        ? new Date(tutor.dateOfBirth).toLocaleDateString('vi-VN', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-        })
-        : null; // Trả về null nếu không có ngày sinh
-
-    // Hàm hiển thị giá trị hoặc fallback text
-    const renderDetail = (value: string | null | undefined, fallback = "-") => {
-        return value || <span className="italic text-muted-foreground">{fallback}</span>;
-    };
-
-
+  if (isLoading) {
     return (
-        <div className="container mx-auto p-4 lg:p-6 space-y-6">
-            {/* --- Phần Card Thông tin Gia sư - ĐÃ SỬA --- */}
-            <Card className="overflow-hidden">
-                <CardHeader className="bg-muted/40 p-4 lg:p-6">
-                    {/* Sử dụng flex-col trên màn hình nhỏ và flex-row trên màn hình lớn hơn */}
-                    <div className="flex flex-col sm:flex-row items-start gap-4 lg:gap-6">
-                        {/* Nhóm Trái: Avatar + Tên/Email */}
-                        <div className="flex items-start gap-4 flex-grow"> {/* Cho phép nhóm này chiếm không gian */}
-                            <Avatar className="h-20 w-20 lg:h-24 lg:w-24 border flex-shrink-0">
-                                <AvatarImage src={tutor.avatarUrl ?? undefined} alt={tutor.fullName} />
-                                <AvatarFallback>{getInitials(tutor.fullName)}</AvatarFallback>
-                            </Avatar>
-                            <div className="grid gap-1 mt-1"> {/* Căn chỉnh Tên/Email với Avatar */}
-                                <CardTitle className="text-2xl lg:text-3xl">{tutor.fullName}</CardTitle>
-                                <CardDescription>{tutor.email}</CardDescription>
-                            </div>
-                        </div>
-
-                        {/* Nhóm Phải: Thông tin chi tiết (Điện thoại, Giới tính, Ngày sinh) */}
-                        {/* Căn phải trên màn hình lớn, chiếm full width và căn giữa trái/phải trên màn hình nhỏ */}
-                        <div className="text-sm w-full sm:w-auto sm:text-right mt-2 sm:mt-1 flex-shrink-0">
-                            <dl className="space-y-1">
-                                {/* Dùng flex justify-between trên mọi kích thước để label/value cùng dòng */}
-                                <div className="flex justify-between sm:justify-end items-center gap-2">
-                                    <dt className="text-muted-foreground">Điện thoại:</dt>
-                                    <dd className="font-medium">{renderDetail(tutor.phoneNumber)}</dd>
-                                </div>
-                                <div className="flex justify-between sm:justify-end items-center gap-2">
-                                    <dt className="text-muted-foreground">Giới tính:</dt>
-                                    <dd className="font-medium">{renderDetail(tutor.gender)}</dd>
-                                </div>
-                                <div className="flex justify-between sm:justify-end items-center gap-2">
-                                    <dt className="text-muted-foreground">Ngày sinh:</dt>
-                                    <dd className="font-medium">{renderDetail(formattedDateOfBirth)}</dd>
-                                </div>
-                            </dl>
-                        </div>
-                    </div>
-                </CardHeader>
-
-                {/* Giữ lại CardContent chỉ để hiển thị Địa chỉ (nếu có) */}
-                {tutor.address && (
-                    <CardContent className="p-4 lg:p-6 pt-4 text-sm border-t"> {/* Thêm border-t để phân tách */}
-                        <div >
-                            <dt className="text-muted-foreground">Địa chỉ</dt>
-                            <dd className="font-medium mt-0.5">{renderDetail(tutor.address)}</dd>
-                        </div>
-                    </CardContent>
-                )}
-            </Card>
-            {/* --- Kết thúc Phần Thông tin Gia sư --- */}
-
-            {/* --- Phần Danh sách Sinh viên (giữ nguyên) --- */}
-            <Card>
-                <CardHeader>
-                    <CardTitle>Danh sách Sinh viên được phân công</CardTitle>
-                    <CardDescription>Tổng số: {tutor.students.length} sinh viên</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    {tutor.students.length > 0 ? (
-                        <div className="rounded-md border">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Họ và Tên</TableHead>
-                                        <TableHead>Email</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {tutor.students.map((student) => (
-                                        <TableRow key={student.id}>
-                                            <TableCell className="font-medium">{student.fullName}</TableCell>
-                                            <TableCell>{student.email}</TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </div>
-                    ) : (
-                        <p className="text-sm text-muted-foreground italic">Chưa có sinh viên nào được phân công cho gia sư này.</p>
-                    )}
-                </CardContent>
-            </Card>
-
-            {/* Card Placeholder cho Thời khóa biểu */}
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-lg">
-                        <CalendarDays className="h-5 w-5 text-muted-foreground" />
-                        Thời khóa biểu
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-sm text-muted-foreground">
-                        Thời khóa biểu của sinh viên sẽ được hiển thị ở đây trong tương lai.
-                    </p>
-                    {tutor.schedules.length > 0 ? (
-                <ul>
-                    {tutor.schedules.map((schedule) => (
-                        <li key={schedule.id}>
-                            <p>
-
-                                {new Date(schedule.startTime).toLocaleString()} - {new Date(schedule.endTime).toLocaleString()}
-                            </p>
-                        </li>
-                    ))}
-                </ul>
-            ) : (
-                <p>No schedules found for this tutor.</p>
-            )}
-
-                </CardContent>
-            </Card>
-
-        </div>
+      <div className="container mx-auto p-4 lg:p-6 space-y-6">
+        <Skeleton className="h-9 w-20 mb-4" />
+        <Card className="overflow-hidden">
+          <CardHeader className="bg-muted/40 p-4 lg:p-6">
+            <div className="flex flex-col sm:flex-row items-start gap-4 lg:gap-6">
+              <div className="flex items-start gap-4 flex-grow">
+                <Skeleton className="h-20 w-20 lg:h-24 lg:w-24 rounded-full flex-shrink-0" />
+                <div className="space-y-2 mt-1 flex-grow">
+                  <Skeleton className="h-7 w-3/4 lg:h-8" />
+                  <Skeleton className="h-4 w-full lg:w-5/6" />
+                </div>
+              </div>
+              <div className="text-sm w-full sm:w-auto space-y-1.5 mt-2 sm:mt-1 flex-shrink-0">
+                <Skeleton className="h-4 w-36 sm:w-40" />
+                <Skeleton className="h-4 w-28 sm:w-32" />
+                <Skeleton className="h-4 w-32 sm:w-36" />
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="p-4 lg:p-6 pt-4 text-sm border-t">
+            <Skeleton className="h-4 w-16 mb-1" />
+            <Skeleton className="h-4 w-full" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <Skeleton className="h-6 w-52" />
+            <Skeleton className="h-4 w-36 mt-1" />
+          </CardHeader>
+          <CardContent>
+            <Skeleton className="h-10 w-full rounded-md border" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <Skeleton className="h-6 w-40" />
+          </CardHeader>
+          <CardContent>
+            <Skeleton className="h-10 w-full" />
+          </CardContent>
+        </Card>
+      </div>
     );
+  }
+
+  if (error) {
+    return (
+      <div className="container mx-auto p-4 flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
+        <div className="text-center bg-destructive/10 border border-destructive/30 rounded-lg p-6 max-w-md">
+          <h2 className="text-xl font-semibold text-destructive mb-3">
+            Could Not Load Tutor Data
+          </h2>
+          <p className="text-destructive/90 mb-6">{error}</p>
+          <Button
+            variant="outline"
+            onClick={() => router.back()}
+            className="flex items-center gap-2 mx-auto"
+          >
+            <ArrowLeft size={16} /> Go Back
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!tutor) {
+    return (
+      <div className="container mx-auto p-4 flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
+        <div className="text-center">
+          <p className="text-xl font-semibold text-muted-foreground mb-6">
+            Tutor information not found.
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => router.back()}
+            className="flex items-center gap-2 mx-auto"
+          >
+            <ArrowLeft size={16} /> Go Back to List
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto p-4 lg:p-6 space-y-6">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => router.back()}
+        className="mb-4 inline-flex items-center gap-1.5"
+      >
+        <ArrowLeft size={14} /> Back
+      </Button>
+
+      <Card className="overflow-hidden">
+        <CardHeader className="bg-muted/40 p-4 lg:p-6">
+          <div className="flex flex-col sm:flex-row items-start gap-4 lg:gap-6">
+            <div className="flex items-start gap-4 flex-grow">
+              <Avatar className="h-20 w-20 lg:h-24 lg:w-24 border flex-shrink-0">
+                <AvatarImage
+                  src={tutor.avatarUrl ?? undefined}
+                  alt={tutor.fullName ?? "Tutor"}
+                />
+                <AvatarFallback>{getInitials(tutor.fullName)}</AvatarFallback>
+              </Avatar>
+              <div className="grid gap-0.5 mt-1">
+                <CardTitle className="text-2xl lg:text-3xl">
+                  {renderDetail(tutor.fullName, "Name N/A")}
+                </CardTitle>
+                <CardDescription>{tutor.email}</CardDescription>
+              </div>
+            </div>
+            <div className="text-sm w-full sm:w-auto sm:text-right mt-2 sm:mt-1 flex-shrink-0">
+              <dl className="space-y-1.5">
+                <div className="flex justify-between sm:justify-end items-center gap-2">
+                  <dt className="text-muted-foreground">Phone:</dt>
+                  <dd className="font-medium">
+                    {renderDetail(tutor.phoneNumber)}
+                  </dd>
+                </div>
+                <div className="flex justify-between sm:justify-end items-center gap-2">
+                  <dt className="text-muted-foreground">Gender:</dt>
+                  <dd className="font-medium">{renderDetail(tutor.gender)}</dd>
+                </div>
+                <div className="flex justify-between sm:justify-end items-center gap-2">
+                  <dt className="text-muted-foreground">Birthdate:</dt>
+                  <dd className="font-medium">
+                    {renderDetail(formattedDateOfBirth(tutor.dateOfBirth))}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </CardHeader>
+        {tutor.address && (
+          <CardContent className="p-4 lg:p-6 pt-4 text-sm border-t">
+            <div>
+              <dt className="font-semibold mb-1 text-muted-foreground">
+                Address
+              </dt>
+              <dd>{renderDetail(tutor.address)}</dd>
+            </div>
+          </CardContent>
+        )}
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Users className="h-5 w-5 text-muted-foreground" />
+            Assigned Students
+          </CardTitle>
+          <CardDescription>
+            Total: {tutor.students.length} student(s)
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {tutor.students.length > 0 ? (
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[60px] pl-10">Avatar</TableHead>
+                    <TableHead className="pl-10">Full Name</TableHead>
+                    <TableHead>Email</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {tutor.students.map((student) => (
+                    <TableRow key={student.id}>
+                      <TableCell className="pl-10">
+                        <Avatar className="h-9 w-9 border">
+                          <AvatarImage
+                            src={student.avatarUrl ?? undefined}
+                            alt={student.fullName ?? "Student"}
+                          />
+                          <AvatarFallback>
+                            {getInitials(student.fullName)}
+                          </AvatarFallback>
+                        </Avatar>
+                      </TableCell>
+                      <TableCell className="font-medium pl-10">
+                        <Link
+                          href={`/students/${student.id}`}
+                          className="hover:underline hover:text-primary"
+                        >
+                          {renderDetail(student.fullName, "No Name")}
+                        </Link>
+                      </TableCell>
+                      <TableCell>{student.email}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground italic text-center py-4">
+              No students assigned to this tutor yet.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <CalendarDays className="h-5 w-5 text-muted-foreground" />
+            Tutor's Schedule
+          </CardTitle>
+          <CardDescription>Recorded teaching schedule.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {tutor.schedules && tutor.schedules.length > 0 ? (
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Start Time</TableHead>
+                    <TableHead>End Time</TableHead>
+                    <TableHead>Attendance</TableHead>
+                    <TableHead>Note</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {tutor.schedules.map((schedule) => (
+                    <TableRow key={schedule.id}>
+                      <TableCell>
+                        {new Date(schedule.startTime).toLocaleString("en-GB", {
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        })}
+                      </TableCell>
+                      <TableCell>
+                        {new Date(schedule.endTime).toLocaleString("en-GB", {
+                          dateStyle: "short",
+                          timeStyle: "short",
+                        })}
+                      </TableCell>
+                      <TableCell>
+                        {schedule.attendance === true ? (
+                          <span className="text-green-600 font-medium">
+                            Present
+                          </span>
+                        ) : schedule.attendance === false ? (
+                          <span className="text-red-600 font-medium">
+                            Absent
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">-</span>
+                        )}
+                      </TableCell>
+                      <TableCell>{renderDetail(schedule.note)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground italic text-center py-4">
+              No schedule recorded for this tutor yet.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
 }

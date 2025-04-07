@@ -40,7 +40,7 @@ const updateProfileSchema = z
     dateOfBirth: z.preprocess((arg) => {
       if (!arg || typeof arg !== "string") return arg;
       const date = new Date(arg);
-      return !isNaN(date.getTime()) ? date : arg;
+      return !Number.isNaN(date.getTime()) ? date : arg;
     }, z.date({ invalid_type_error: "Date of birth invalid" }).optional().nullable()),
     phoneNumber: z.string().max(20).optional().nullable(),
     address: z.string().max(255).optional().nullable(),
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "Authentication required." }, { status: 401 });
   }
 
-  let validatedData;
+  let validatedData: z.infer<typeof updateProfileSchema>;
   try {
     const body = await request.json();
     const validationResult = updateProfileSchema.safeParse(body);

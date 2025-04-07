@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -16,7 +15,6 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -34,20 +32,17 @@ export function LoginForm({ className, ...props }: LoginFormProps) {
         console.log("Login successful. Reloading page to home...");
         window.location.href = "/"; // Reload on success
         return;
-      } else {
-        const data = await response.json();
-        setError(
-          data.message ||
-            "Login failed. Please check credentials and try again."
-        );
       }
+      const data = await response.json();
+      setError(
+        data.message ||
+          "Login failed. Please check credentials and try again."
+      );
     } catch (err) {
       console.error("Login error:", err);
       setError("An error occurred during login.");
     } finally {
-      if (!response || !response.ok) {
-        setIsLoading(false);
-      }
+      setIsLoading(false);
     }
   };
 
