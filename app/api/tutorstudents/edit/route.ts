@@ -73,47 +73,48 @@ export async function GET() {
 //                 return { error: `TutorStudent with id ${tutorStudentId} not found` };
 //             }
 
-//             const newTutor = await prisma.user.findUnique({
-//                 where: { id: newTutorId },
-//                 select: {
-//                     fullName: true,
-//                     email: true,
-//                 }
-//             })
 
-//             if (!newTutor) {
-//                 return { error: `Tutor with id ${newTutorId} not found` };
-//             }
+const newTutor = await prisma.user.findUnique({
+  where: { id: newTutorId },
+  select: {
+    fullName: true,
+    email: true,
+  }
+})
 
-//             // Update the tutor-student relationship
-//             await prisma.tutorStudent.update({
-//                 where: { id: tutorStudentId },
-//                 data: { tutorId: newTutorId },
-//             });
+if (!newTutor) {
+  return { error: `Tutor with id ${newTutorId} not found` };
+}
 
-//             try {
-//                 // Send notification email to affected parties
-//                 await sendTutorStudentUpdateEmail({
-//                     tutorName: newTutor.fullName,
-//                     studentName: tutorStudent.Student.fullName,
-//                     email: tutorStudent.Student.email,
-//                 });
-//                 console.log("Email sent successfully!");
-//             } catch (error) {
-//                 console.error("Error sending email:", error);
-//                 return { error: `Failed to send email for ${tutorStudent.Student.fullName}` };
-//             }
+// Update the tutor-student relationship
+await prisma.tutorStudent.update({
+  where: { id: tutorStudentId },
+  data: { tutorId: newTutorId },
+});
 
-//             return { success: true };
-//         });
+try {
+  // Send notification email to affected parties
+  await sendTutorStudentUpdateEmail({
+    tutorName: newTutor.fullName,
+    studentName: tutorStudent.Student.fullName,
+    email: tutorStudent.Student.email,
+  });
+  console.log("Email sent successfully!");
+} catch (error) {
+  console.error("Error sending email:", error);
+  return { error: `Failed to send email for ${tutorStudent.Student.fullName}` };
+}
 
-//         const results = await Promise.all(updatePromises);
+return { success: true };
+        });
 
-//         // Check for errors during updates
-//         const errors = results.filter(result => result.error);
-//         if (errors.length > 0) {
-//             return NextResponse.json({ error: errors }, { status: 400 });
-//         }
+const results = await Promise.all(updatePromises);
+
+// Check for errors during updates
+const errors = results.filter(result => result.error);
+if (errors.length > 0) {
+  return NextResponse.json({ error: errors }, { status: 400 });
+}
 
 //         return NextResponse.json({ message: 'Successfully updated tutor-student assignments' });
 //     } catch (error) {
@@ -220,4 +221,10 @@ export async function POST(req: Request) {
       { status: 500 }
     );
   }
+  return NextResponse.json({ message: 'Successfully updated tutor-student assignments' });
+} catch (error) {
+  console.error("Error updating tutor-student:", error);
+  return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
 }
+}
+

@@ -88,47 +88,98 @@ export default function StudentsTable() {
     async function fetchData() {
       setIsLoading(true);
       setError(null);
+      let studentData: StudentWithTutors[] = [];
+      let tutorData: TutorForSelect[] = [];
+
       try {
-        const studentsRes = await fetch("/api/students");
+        const [studentsRes, tutorsRes] = await Promise.allSettled([
+          fetch("/api/students"),
+          fetch("/api/tutors"),
+        ]);
 
-        if (!studentsRes.ok) {
-          const errData = await studentsRes.json().catch(() => ({}));
+        if (studentsRes.status === "fulfilled" && studentsRes.value.ok) {
+          const studentsApiResponse = await studentsRes.value.json();
+          if (
+            studentsApiResponse.success &&
+            Array.isArray(studentsApiResponse.data)
+          ) {
+            studentData = studentsApiResponse.data.map(
+              (student: StudentWithTutors) => ({
+                ...student,
+                isSelected: false,
+              })
+            );
+          } else {
+            throw new Error(
+              studentsApiResponse.message || "Invalid student data format"
+            );
+          }
+        } else if (
+          studentsRes.status === "rejected" ||
+          (studentsRes.status === "fulfilled" && !studentsRes.value.ok)
+        ) {
+          const status =
+            studentsRes.status === "fulfilled"
+              ? studentsRes.value.status
+              : "unknown";
+          const errData =
+            studentsRes.status === "fulfilled"
+              ? await studentsRes.value.json().catch(() => ({}))
+              : {};
           throw new Error(
-            errData.message ||
-            `Failed to fetch students (${studentsRes.status})`
+            errData.message || `Failed to fetch students (status: ${status})`
           );
         }
-        const studentsData = await studentsRes.json();
-        if (!studentsData.success || !Array.isArray(studentsData.data)) {
-          throw new Error(
-            studentsData.message || "Invalid student data format"
+
+        if (tutorsRes.status === "fulfilled" && tutorsRes.value.ok) {
+          const tutorsApiResponse = await tutorsRes.value.json();
+          if (
+            tutorsApiResponse.success &&
+            Array.isArray(tutorsApiResponse.data)
+          ) {
+            tutorData = tutorsApiResponse.data;
+          } else {
+            console.warn(
+              "Could not parse tutor list:",
+              tutorsApiResponse.message
+            );
+          }
+        } else if (
+          tutorsRes.status === "fulfilled" &&
+          tutorsRes.value.status === 403
+        ) {
+          console.warn(
+            "User does not have permission to load tutor list for assignment."
           );
+        } else if (
+          tutorsRes.status === "rejected" ||
+          (tutorsRes.status === "fulfilled" && !tutorsRes.value.ok)
+        ) {
+          const status =
+            tutorsRes.status === "fulfilled"
+              ? tutorsRes.value.status
+              : "unknown";
+          const errData =
+            tutorsRes.status === "fulfilled"
+              ? await tutorsRes.value.json().catch(() => ({}))
+              : {};
+          console.error(
+            `Failed to fetch tutors for dropdown (status: ${status}): ${
+              errData.message || "Unknown error"
+            }`
+          );
+          toast.error("Failed to load tutor list for assignment.");
         }
 
-        const fetchedStudents: StudentWithTutors[] = studentsData.data.map(
-          (student: StudentWithTutors) => ({ ...student, isSelected: false })
-        );
-        setStudents(fetchedStudents);
-
-        const uniqueTutors = new Map<string, TutorForSelect>();
-        fetchedStudents.forEach((student) => {
-          student.tutors?.forEach((tutor) => {
-            if (tutor && tutor.id && !uniqueTutors.has(tutor.id)) {
-              uniqueTutors.set(tutor.id, {
-                id: tutor.id,
-                fullName: tutor.fullName,
-              });
-            }
-          });
-        });
+        setStudents(studentData);
         setTutors(
-          Array.from(uniqueTutors.values()).sort((a, b) =>
+          tutorData.sort((a, b) =>
             (a.fullName || "").localeCompare(b.fullName || "")
           )
         );
       } catch (err: unknown) {
         const message =
-          err instanceof Error ? err.message : "Failed to load student data.";
+          err instanceof Error ? err.message : "Failed to load page data.";
         console.error("Failed to fetch table data:", err);
         setError(message);
         setStudents([]);
@@ -272,48 +323,44 @@ export default function StudentsTable() {
             />
           </div>
 
-          {selectedStudentsCount > 0 && tutors.length > 0 && (
-            <div className="flex items-center justify-end gap-2 w-full sm:w-auto flex-wrap">
-              <span className="text-sm font-medium whitespace-nowrap">
-                {selectedStudentsCount} selected
-              </span>
-              <Select
-                value={selectedTutorId}
-                onValueChange={setSelectedTutorId}
-                disabled={selectedStudentsCount === 0}
-              >
-                <SelectTrigger className="w-full sm:w-[180px] h-9">
-                  <SelectValue placeholder="Assign Tutor" />
-                </SelectTrigger>
-                <SelectContent>
-                  {tutors.map((tutor) => (
-                    <SelectItem key={tutor.id} value={tutor.id}>
-                      {tutor.fullName || `Tutor ${tutor.id.substring(0, 4)}`}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button
-                disabled={
-                  !selectedTutorId ||
-                  selectedStudentsCount === 0 ||
-                  isUpdatingTutor
-                }
-                onClick={triggerConfirmDialog} // Open dialog
-                size="sm"
-              >
-                {isUpdatingTutor && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                )}
-                Assign Tutor
-              </Button>
-            </div>
-          )}
-          {selectedStudentsCount > 0 && tutors.length === 0 && (
-            <div className="text-sm text-muted-foreground text-right w-full sm:w-auto sm:ml-auto">
-              No tutors available to assign.
-            </div>
-          )}
+          {selectedStudentsCount > 0 ? ( // Show assign controls only when students are selected
+            tutors.length > 0 ? (
+              <div className="flex items-center justify-end gap-2 w-full sm:w-auto flex-wrap">
+                <span className="text-sm font-medium whitespace-nowrap">
+                  {selectedStudentsCount} selected
+                </span>
+                <Select
+                  value={selectedTutorId}
+                  onValueChange={setSelectedTutorId}
+                >
+                  <SelectTrigger className="w-full sm:w-[180px] h-9">
+                    <SelectValue placeholder="Assign Tutor" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {tutors.map((tutor) => (
+                      <SelectItem key={tutor.id} value={tutor.id}>
+                        {tutor.fullName || `Tutor ${tutor.id.substring(0, 4)}`}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button
+                  disabled={!selectedTutorId || isUpdatingTutor}
+                  onClick={triggerConfirmDialog}
+                  size="sm"
+                >
+                  {isUpdatingTutor && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  Assign Tutor
+                </Button>
+              </div>
+            ) : (
+              <div className="text-sm text-muted-foreground text-right w-full sm:w-auto sm:ml-auto">
+                (No tutors available to assign)
+              </div>
+            )
+          ) : null}
         </div>
       </CardHeader>
       <CardContent>
@@ -330,30 +377,30 @@ export default function StudentsTable() {
                       isAllFilteredSelected
                         ? true
                         : selectedStudentIds.size > 0
-                          ? "indeterminate"
-                          : false
+                        ? "indeterminate"
+                        : false
                     }
                     onCheckedChange={handleSelectAll}
                     aria-label="Select all filtered students"
                     disabled={filteredStudents.length === 0}
                   />
                 </TableHead>
-                <TableHead className="font-bold">Avatar</TableHead>
-                <TableHead className="font-bold">Name</TableHead>
-                <TableHead className="hidden sm:table-cell  font-bold">
+                <TableHead className="w-[60px] font-bold">Avatar</TableHead>
+                <TableHead className="font-bold">Fullname</TableHead>
+                <TableHead className="hidden sm:table-cell font-bold">
                   Gender
                 </TableHead>
-                <TableHead className="hidden md:table-cell  font-bold">
+                <TableHead className="hidden md:table-cell font-bold">
                   Date of Birth
                 </TableHead>
-                <TableHead className="hidden md:table-cell  font-bold">
+                <TableHead className="hidden md:table-cell font-bold">
                   Phone
                 </TableHead>
                 <TableHead className="font-bold">Email</TableHead>
-                <TableHead className="hidden lg:table-cell  font-bold">
+                <TableHead className="hidden lg:table-cell font-bold">
                   Address
                 </TableHead>
-                <TableHead className="hidden lg:table-cell  font-bold">
+                <TableHead className="hidden lg:table-cell font-bold">
                   Assigned Tutor
                 </TableHead>
               </TableRow>
@@ -398,10 +445,10 @@ export default function StudentsTable() {
                       />
                     </div>
                   </TableCell>
-                  <TableCell className="font-medium">
+                  <TableCell className="font-bold">
                     <Link
                       href={`/students/${student.id}`}
-                      className="hover:underline text-primary font-bold"
+                      className="hover:text-primary"
                     >
                       {student.fullName || "N/A"}
                     </Link>
@@ -411,23 +458,28 @@ export default function StudentsTable() {
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     {student.dateOfBirth
-                      ? typeof student.dateOfBirth === "string"
-                        ? student.dateOfBirth
-                        : student.dateOfBirth.toLocaleDateString()
+                      ? new Date(student.dateOfBirth).toLocaleDateString(
+                          "vi-VN",
+                          {
+                            year: "numeric",
+                            month: "2-digit",
+                            day: "2-digit",
+                          }
+                        )
                       : "N/A"}
                   </TableCell>
-                  <TableCell className="hidden md:table-cell">
+                  <TableCell className="hidden md:table-cell text-primary">
                     <a
                       href={`tel:${student.phoneNumber}`}
-                      className="hover:underline text-primary"
+                      className="hover:font-bold"
                     >
                       {student.phoneNumber || "N/A"}
                     </a>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="text-primary">
                     <a
                       href={`mailto:${student.email}`}
-                      className="hover:underline text-primary"
+                      className="hover:font-bold "
                     >
                       {student.email}
                     </a>
@@ -437,7 +489,7 @@ export default function StudentsTable() {
                   </TableCell>
                   <TableCell className="hidden lg:table-cell">
                     {student.tutors && student.tutors.length > 0 ? (
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center">
                         <HoverCard openDelay={200} closeDelay={100}>
                           <HoverCardTrigger asChild>
                             <span className="flex items-center gap-1.5 cursor-default">
@@ -453,12 +505,12 @@ export default function StudentsTable() {
                                   className="rounded-md object-cover border"
                                 />
                               </div>
-                              <span className="text-xs truncate max-w-[100px]">
+                              <span className="text-xs truncate max-w-[80px]">
                                 {student.tutors[0].fullName || "N/A"}
                               </span>
                               {student.tutors.length > 1 && (
                                 <span className="text-xs text-muted-foreground">
-                                  +{student.tutors.length - 1} more
+                                  +{student.tutors.length - 1}
                                 </span>
                               )}
                             </span>
@@ -468,14 +520,14 @@ export default function StudentsTable() {
                             side="top"
                             align="start"
                           >
-                            <div className="text-sm font-medium mb-2">
+                            <div className="text-sm font-medium mb-2 border-b pb-1">
                               Assigned Tutors:
                             </div>
-                            <div className="space-y-2 max-h-40 overflow-y-auto">
+                            <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
                               {student.tutors.map((tutor) => (
                                 <div
                                   key={tutor.id}
-                                  className="flex items-center gap-2 text-xs"
+                                  className="flex items-center gap-2 text-xs p-1 rounded hover:bg-muted/50"
                                 >
                                   <div className="relative h-8 w-8 shrink-0">
                                     <Image
@@ -486,7 +538,7 @@ export default function StudentsTable() {
                                       className="rounded-full object-cover border"
                                     />
                                   </div>
-                                  <div className="flex flex-col">
+                                  <div className="flex flex-col items-start">
                                     <span className="font-medium truncate max-w-[150px]">
                                       {tutor.fullName || "N/A"}
                                     </span>
