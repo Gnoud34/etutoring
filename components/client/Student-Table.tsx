@@ -53,7 +53,7 @@ export default function StudentsTable() {
   const [searchTerm, setSearchTerm] = useState("");
   const [students, setStudents] = useState<Student[]>([]);
   const [tutors, setTutors] = useState<Tutor[]>([]);
-    const [selectedTutor, setSelectedTutor] = useState<string>("");  // Store selected tutor ID
+  const [selectedTutor, setSelectedTutor] = useState<string>("");  // Store selected tutor ID
 
   const [isLoading, setIsLoading] = useState(true);
   const [isPending, startTransition] = useTransition();
@@ -199,10 +199,10 @@ export default function StudentsTable() {
 
   const handleUpdateTutor = async () => {
     if (!selectedTutor || selectedStudents.length === 0) return;
-  
+
     try {
       const response = await fetch('/api/tutorstudents/edit', {
-        method: 'PUT',
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -211,13 +211,13 @@ export default function StudentsTable() {
           studentIds: selectedStudents.map(s => s.id),
         }),
       });
-  
+
       const data = await response.json();
-  
+
       if (!response.ok) {
         throw new Error(data.error || 'Failed to update tutor');
       }
-  
+
       toast.success(data.message);
       // Reset selections
       setStudents(students.map(s => ({ ...s, isSelected: false })));

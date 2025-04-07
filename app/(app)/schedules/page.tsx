@@ -36,7 +36,7 @@ export default function ScheduleList() {
       <h1>Schedule List</h1>
       {tutorId && <p>Showing schedules for Tutor ID: {tutorId}</p>}
       {studentId && <p>Showing schedules for Student ID: {studentId}</p>}
-      
+
       <table >
         <thead>
           <tr>

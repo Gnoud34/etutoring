@@ -85,10 +85,10 @@ export default function BlogPostPage() {
           ...data.data,
           Comment: Array.isArray(data.data.Comment)
             ? [...data.data.Comment].sort(
-                (a, b) =>
-                  new Date(b.createdAt).getTime() -
-                  new Date(a.createdAt).getTime()
-              )
+              (a, b) =>
+                new Date(b.createdAt).getTime() -
+                new Date(a.createdAt).getTime()
+            )
             : [],
         };
         setBlog(sortedBlogData);
@@ -127,7 +127,7 @@ export default function BlogPostPage() {
     setIsSubmitting(true);
     setSubmitError(null);
     try {
-      const response = await fetch(`/api/blogs/comments?blogId=${blogId}`, {
+      const response = await fetch(`/api/blogs/comment?blogId=${blogId}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content: commentContent }),

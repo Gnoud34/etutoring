@@ -15,6 +15,11 @@ const nextConfig = {
         hostname: "supabase.digii.vn",
         pathname: "/storage/v1/object/public/image/**",
       },
+      {
+        protocol: "https",
+        hostname: "avatars.githubusercontent.com",
+        pathname: "/**",
+      }
     ],
   },
 };
