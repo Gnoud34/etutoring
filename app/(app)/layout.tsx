@@ -3,7 +3,7 @@ import Footer from "@/components/client/Footer";
 import { ThemeProvider } from "@/components/client/Theme-Provider";
 import { ChatProvider } from "@/components/chat/ChatProvider";
 import { Toaster } from "@/components/ui/sonner";
-import React from "react";
+import type React from "react";
 // import { BreadCrumb } from "@/components/client/Breadcrumb";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
