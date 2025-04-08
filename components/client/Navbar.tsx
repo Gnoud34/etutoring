@@ -3,7 +3,8 @@
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import React, { useEffect, useState, useMemo } from "react";
+import type React from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   BookOpen,
   Calendar,
@@ -214,7 +215,7 @@ export default function Navbar() {
                     <Link href="/" className="inline-block">
                       <div className="relative h-8 w-20">
                         <Image
-                          src="/logo.png"
+                          src="https://supabase.digii.vn/storage/v1/object/public/image/logo/logo.png"
                           alt="Logo"
                           fill
                           sizes="80px"
@@ -222,7 +223,7 @@ export default function Navbar() {
                           priority
                         />
                         <Image
-                          src="/logo-white.png"
+                          src="https://supabase.digii.vn/storage/v1/object/public/image/logo/logo-white.png"
                           alt="Logo"
                           fill
                           sizes="80px"
@@ -235,7 +236,7 @@ export default function Navbar() {
                 </SheetHeader>
                 <nav className="flex flex-col gap-1 p-2 flex-grow">
                   {visibleNavItems.map((item) => (
-                    <MobileNavLink key={"mobile-" + item.href} href={item.href}>
+                    <MobileNavLink key={`mobile-${item.href}`} href={item.href}>
                       <item.icon className="h-4 w-4" />
                       {item.label}
                     </MobileNavLink>
