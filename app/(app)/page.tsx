@@ -61,7 +61,7 @@ const renderDetail = (
   }
   if (value instanceof Date) {
     try {
-      return value.toLocaleDateString("en-GB", {
+      return value.toLocaleDateString("vi-VN", {
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
@@ -82,7 +82,7 @@ const renderDetail = (
     try {
       const dateObj = new Date(value);
       if (!isNaN(dateObj.getTime()) && value.match(/[a-zA-Z\-\/]/)) {
-        return dateObj.toLocaleDateString("en-GB", {
+        return dateObj.toLocaleDateString("vi-VN", {
           day: "2-digit",
           month: "2-digit",
           year: "numeric",
@@ -191,7 +191,7 @@ async function getHomepageServerData(): Promise<HomepageData> {
     try {
       const now = new Date();
       let whereCondition: Prisma.ScheduleWhereInput = {
-        startTime: { gte: now },
+        endTime: { gte: now },
       };
 
       if (role === "TUTOR") {
