@@ -191,7 +191,7 @@ async function getHomepageServerData(): Promise<HomepageData> {
     try {
       const now = new Date();
       let whereCondition: Prisma.ScheduleWhereInput = {
-        endTime: { gte: now },
+        startTime: { gte: now },
       };
 
       if (role === "TUTOR") {

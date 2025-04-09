@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { format, startOfDay, isSameDay } from "date-fns"; // Date functions
+import { format, startOfDay, isSameDay } from "date-fns";
 import {
   PlusCircle,
   Loader2,
@@ -11,7 +11,7 @@ import {
   Search as SearchIcon,
   CalendarIcon,
   X,
-} from "lucide-react"; // Added icons
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -20,19 +20,18 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input"; // Import Input
+import { Input } from "@/components/ui/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover"; // Import Popover
-import { Calendar } from "@/components/ui/calendar"; // Import Calendar
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
 import { toast } from "sonner";
 import ScheduleComponent, { ScheduleData } from "@/components/client/Schedule";
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils"; // Import cn
+import { cn } from "@/lib/utils";
 
-// --- Types (Keep as before) ---
 type UserRole = "ADMIN" | "TUTOR" | "STUDENT" | null;
 
 interface CurrentUserData {
@@ -42,25 +41,18 @@ interface CurrentUserData {
   role: UserRole;
 }
 
-// Interface ScheduleData imported from ScheduleComponent
-
 export default function SchedulesPage() {
   const router = useRouter();
-  const [schedules, setSchedules] = useState<ScheduleData[]>([]); // Original list from API
+  const [schedules, setSchedules] = useState<ScheduleData[]>([]);
   const [currentUser, setCurrentUser] = useState<CurrentUserData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // --- State for Filtering/Searching ---
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-
-  // --- State for Inline Attendance ---
   const [isUpdatingAttendanceMap, setIsUpdatingAttendanceMap] = useState<{
     [key: string]: boolean;
   }>({});
 
-  // --- Fetch Initial Data ---
   useEffect(() => {
     const fetchData = async () => {
       setIsLoading(true);
@@ -68,10 +60,9 @@ export default function SchedulesPage() {
       try {
         const [userRes, schedulesRes] = await Promise.all([
           fetch("/api/auth/me"),
-          fetch("/api/schedules"), // Fetch all relevant schedules initially
+          fetch("/api/schedules"),
         ]);
 
-        // Process User Response (as before)
         if (!userRes.ok) {
           if (userRes.status === 401) {
             toast.error("Please log in to view schedules.");
@@ -87,7 +78,6 @@ export default function SchedulesPage() {
         const userData: CurrentUserData = await userRes.json();
         setCurrentUser(userData);
 
-        // Process Schedules Response (as before)
         if (!schedulesRes.ok) {
           const scheduleErrData = await schedulesRes.json().catch(() => ({}));
           throw new Error(
@@ -101,11 +91,11 @@ export default function SchedulesPage() {
             scheduleData.message || "Invalid schedule data format received."
           );
         }
-        // Convert date strings to Date objects for easier filtering client-side
-        const schedulesWithDates = scheduleData.data.map((s: ScheduleData) => ({
+
+        const schedulesWithDates = scheduleData.data.map((s: any) => ({
           ...s,
-          startTime: new Date(s.startTime),
-          endTime: new Date(s.endTime),
+          startTime: s.startTime ? new Date(s.startTime) : new Date(),
+          endTime: s.endTime ? new Date(s.endTime) : new Date(),
         }));
         setSchedules(schedulesWithDates);
       } catch (err: unknown) {
@@ -125,14 +115,20 @@ export default function SchedulesPage() {
     fetchData();
   }, [router]);
 
-  // --- Filtering Logic ---
   const filteredSchedules = useMemo(() => {
+    const now = new Date();
+
     return schedules.filter((schedule) => {
-      // Date Filter
-      if (selectedDate && !isSameDay(schedule.startTime, selectedDate)) {
-        return false;
+      if (selectedDate) {
+        if (!isSameDay(schedule.startTime, selectedDate)) {
+          return false;
+        }
+      } else {
+        if (!(schedule.endTime instanceof Date && schedule.endTime >= now)) {
+          return false;
+        }
       }
-      // Search Term Filter
+
       if (searchTerm) {
         const lowerSearchTerm = searchTerm.toLowerCase();
         const tutorName =
@@ -140,6 +136,18 @@ export default function SchedulesPage() {
         const studentName =
           schedule.tutorStudent?.Student?.fullName?.toLowerCase() || "";
         if (
+          schedule.tutorStudent?.Tutor &&
+          !tutorName.includes(lowerSearchTerm) &&
+          schedule.tutorStudent?.Student &&
+          !studentName.includes(lowerSearchTerm)
+        ) {
+          if (
+            !tutorName.includes(lowerSearchTerm) &&
+            !studentName.includes(lowerSearchTerm)
+          ) {
+            return false;
+          }
+        } else if (
           !tutorName.includes(lowerSearchTerm) &&
           !studentName.includes(lowerSearchTerm)
         ) {
@@ -150,7 +158,6 @@ export default function SchedulesPage() {
     });
   }, [schedules, searchTerm, selectedDate]);
 
-  // --- Attendance Update Handler ---
   const handleAttendanceChange = useCallback(
     async (scheduleId: string, newStatus: boolean) => {
       setIsUpdatingAttendanceMap((prev) => ({ ...prev, [scheduleId]: true }));
@@ -164,7 +171,6 @@ export default function SchedulesPage() {
         if (!response.ok || !result.success) {
           throw new Error(result.message || "Failed to update attendance");
         }
-        // Update local state immediately for better UX
         setSchedules((prev) =>
           prev.map((s) =>
             s.id === scheduleId ? { ...s, attendance: newStatus } : s
@@ -183,15 +189,12 @@ export default function SchedulesPage() {
       }
     },
     []
-  ); // Empty dependency array, uses scheduleId passed in
+  );
 
-  // Determine columns based on role (as before)
   const showTutorColumn = currentUser?.role !== "TUTOR";
   const showStudentColumn = currentUser?.role !== "STUDENT";
 
-  // --- Render ---
   if (isLoading) {
-    // Keep Skeleton UI as before
     return (
       <div className="container mx-auto p-4 lg:p-6 space-y-6">
         <div className="flex justify-between items-center mb-4">
@@ -203,24 +206,20 @@ export default function SchedulesPage() {
           <Skeleton className="h-9 w-40" />
         </div>
         <Card>
-          {" "}
           <CardContent className="p-0">
-            {" "}
             <div className="p-4 space-y-2">
-              {" "}
-              <Skeleton className="h-4 w-full" />{" "}
-              <Skeleton className="h-4 w-full" />{" "}
-              <Skeleton className="h-4 w-3/4" />{" "}
-              <Skeleton className="h-4 w-full" />{" "}
-              <Skeleton className="h-4 w-5/6" />{" "}
-            </div>{" "}
-          </CardContent>{" "}
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-5/6" />
+            </div>
+          </CardContent>
         </Card>
       </div>
     );
   }
 
-  // Keep error/no user handling as before (simplified here)
   if (error && !currentUser) {
     return (
       <div className="container mx-auto p-4 pt-10 text-center text-red-500">
@@ -238,7 +237,6 @@ export default function SchedulesPage() {
 
   return (
     <div className="container mx-auto p-4 lg:p-6 space-y-6">
-      {/* Header and Add Button */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl lg:text-3xl font-semibold">Schedule</h1>
@@ -257,19 +255,16 @@ export default function SchedulesPage() {
         )}
       </div>
 
-      {/* Filter and Search Controls */}
       <div className="flex flex-col sm:flex-row gap-4">
-        {/* Search Input */}
         <div className="relative w-full sm:w-72">
           <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search by Tutor/Student name..."
+            placeholder="Search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-9 w-full"
           />
         </div>
-        {/* Date Filter */}
         <Popover>
           <PopoverTrigger asChild>
             <Button
@@ -283,7 +278,7 @@ export default function SchedulesPage() {
               {selectedDate ? (
                 format(selectedDate, "PPP")
               ) : (
-                <span>Filter by date</span>
+                <span>Filter by Date</span>
               )}
             </Button>
           </PopoverTrigger>
@@ -291,7 +286,7 @@ export default function SchedulesPage() {
             <Calendar
               mode="single"
               selected={selectedDate}
-              onSelect={setSelectedDate} // Directly update state
+              onSelect={setSelectedDate}
               initialFocus
             />
             {selectedDate && (
@@ -301,7 +296,7 @@ export default function SchedulesPage() {
                   size="sm"
                   onClick={() => setSelectedDate(undefined)}
                 >
-                  <X className="mr-1 h-3 w-3" /> Clear filter
+                  <X className="mr-1 h-3 w-3" /> Clear Filter
                 </Button>
               </div>
             )}
@@ -309,23 +304,31 @@ export default function SchedulesPage() {
         </Popover>
       </div>
 
-      {/* Error Display (if fetch failed but user is loaded) */}
       {error && !isLoading && (
         <p className="text-sm text-destructive text-center p-4 bg-destructive/10 rounded-md">
           {error}
         </p>
       )}
 
-      {/* Schedule Table using Component */}
-      <ScheduleComponent
-        schedules={filteredSchedules} // Pass filtered list
-        currentUserRole={currentUser?.role}
-        currentUserId={currentUser?.id}
-        showTutorColumn={showTutorColumn}
-        showStudentColumn={showStudentColumn}
-        onAttendanceChange={handleAttendanceChange} // Pass handler down
-        isUpdatingAttendanceMap={isUpdatingAttendanceMap} // Pass loading map down
-      />
+      {!isLoading && filteredSchedules.length === 0 && (
+        <p className="text-center text-muted-foreground mt-4 italic">
+          {selectedDate
+            ? `No schedules found for ${format(selectedDate, "PPP")}.`
+            : "No upcoming schedules found."}
+        </p>
+      )}
+
+      {!isLoading && filteredSchedules.length > 0 && (
+        <ScheduleComponent
+          schedules={filteredSchedules}
+          currentUserRole={currentUser?.role}
+          currentUserId={currentUser?.id}
+          showTutorColumn={showTutorColumn}
+          showStudentColumn={showStudentColumn}
+          onAttendanceChange={handleAttendanceChange}
+          isUpdatingAttendanceMap={isUpdatingAttendanceMap}
+        />
+      )}
     </div>
   );
 }

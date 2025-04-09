@@ -23,11 +23,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-// Import ScheduleComponent và kiểu dữ liệu của nó
 import ScheduleComponent, { ScheduleData } from "@/components/client/Schedule";
-import { cn } from "@/lib/utils"; // Import cn nếu cần
+import { cn } from "@/lib/utils";
 
-// --- Interfaces ---
 interface StudentInfo {
   id: string;
   fullName: string | null;
@@ -39,7 +37,7 @@ interface Tutor {
   id: string;
   fullName: string | null;
   gender: string | null;
-  dateOfBirth: string | null; // API trả về dạng 'YYYY-MM-DD' hoặc ISO string
+  dateOfBirth: string | null;
   phoneNumber: string | null;
   address: string | null;
   email: string;
@@ -47,7 +45,6 @@ interface Tutor {
   students: StudentInfo[];
 }
 
-// --- Helper Functions ---
 const getInitials = (name: string | null | undefined): string => {
   if (!name) return "?";
   const names = name.trim().split(" ");
@@ -94,7 +91,6 @@ const renderDetail = (
   );
 };
 
-// --- Component ---
 export default function TutorDetailPage() {
   const { id } = useParams();
   const tutorId = Array.isArray(id) ? id[0] : id;
@@ -103,12 +99,10 @@ export default function TutorDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // State for schedules
   const [schedules, setSchedules] = useState<ScheduleData[]>([]);
   const [loadingSchedules, setLoadingSchedules] = useState(true);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
 
-  // Fetch tutor details
   useEffect(() => {
     async function fetchTutor() {
       if (!tutorId) {
@@ -130,6 +124,7 @@ export default function TutorDetailPage() {
             `HTTP error ${response.status}: ${response.statusText}. Could not get valid JSON from server.`
           );
         }
+
         if (!response.ok) {
           const errorMessage =
             result?.message ||
@@ -158,7 +153,6 @@ export default function TutorDetailPage() {
     fetchTutor();
   }, [tutorId]);
 
-  // Fetch schedules AFTER tutor data is potentially loaded
   useEffect(() => {
     if (isLoading || !tutor?.id) {
       if (!isLoading && error) {
@@ -173,9 +167,10 @@ export default function TutorDetailPage() {
       try {
         const response = await fetch("/api/schedules");
         const result = await response.json();
+
         if (result.success && Array.isArray(result.data)) {
           const relevantSchedules = result.data.filter(
-            (sch: any) => sch.tutorStudent?.Tutor?.id === tutor.id // Filter by tutor.id
+            (sch: any) => sch.tutorStudent?.Tutor?.id === tutor.id
           );
           const schedulesWithDates = relevantSchedules.map((s: any) => ({
             ...s,
@@ -204,18 +199,30 @@ export default function TutorDetailPage() {
     fetchTutorSchedules();
   }, [tutor?.id, isLoading, error]);
 
-  // --- Render Loading State ---
   if (isLoading) {
     return (
-      <div className="container mx-auto p-4 lg:p-6 space-y-6">
+      <div className="container mx-auto p-4 lg:p-6 space-y-6 animate-pulse">
         <Skeleton className="h-9 w-20 mb-4" />
-        {/* ... Rest of the Skeleton UI as before ... */}
         <Card className="overflow-hidden">
           <CardHeader className="bg-muted/40 p-4 lg:p-6">
-            {/* ... Skeleton Header ... */}
+            <div className="flex flex-col sm:flex-row items-start gap-4 lg:gap-6">
+              <div className="flex items-start gap-4 flex-grow">
+                <Skeleton className="h-20 w-20 lg:h-24 lg:w-24 rounded-full flex-shrink-0" />
+                <div className="grid gap-1.5 mt-1">
+                  <Skeleton className="h-7 w-48 lg:h-8 lg:w-64" />
+                  <Skeleton className="h-4 w-56" />
+                </div>
+              </div>
+              <div className="w-full sm:w-auto mt-2 sm:mt-1 flex-shrink-0 space-y-2">
+                <Skeleton className="h-4 w-36 ml-auto" />
+                <Skeleton className="h-4 w-28 ml-auto" />
+                <Skeleton className="h-4 w-32 ml-auto" />
+              </div>
+            </div>
           </CardHeader>
           <CardContent className="p-4 lg:p-6 pt-4 text-sm border-t">
-            {/* ... Skeleton Content ... */}
+            <Skeleton className="h-4 w-20 mb-1.5" />
+            <Skeleton className="h-4 w-full" />
           </CardContent>
         </Card>
         <Card>
@@ -224,23 +231,27 @@ export default function TutorDetailPage() {
             <Skeleton className="h-4 w-36 mt-1" />
           </CardHeader>
           <CardContent>
-            <Skeleton className="h-10 w-full rounded-md border" />
+            <div className="rounded-md border">
+              <Skeleton className="h-10 w-full border-b" />
+              <Skeleton className="h-12 w-full border-b" />
+              <Skeleton className="h-12 w-full" />
+            </div>
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
             <Skeleton className="h-6 w-40" />
-            <Skeleton className="h-4 w-32 mt-1" />
           </CardHeader>
-          <CardContent>
-            <Skeleton className="h-10 w-full" />
+          <CardContent className="p-0">
+            <div className="p-6">
+              <Skeleton className="h-40 w-full" />
+            </div>
           </CardContent>
         </Card>
       </div>
     );
   }
 
-  // --- Render Error State ---
   if (error) {
     return (
       <div className="container mx-auto p-4 flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
@@ -261,7 +272,6 @@ export default function TutorDetailPage() {
     );
   }
 
-  // --- Render Not Found State ---
   if (!tutor) {
     return (
       <div className="container mx-auto p-4 flex flex-col items-center justify-center min-h-[calc(100vh-200px)]">
@@ -281,10 +291,8 @@ export default function TutorDetailPage() {
     );
   }
 
-  // --- Render Tutor Details ---
   return (
     <div className="container mx-auto p-4 lg:p-6 space-y-6">
-      {/* Back Button */}
       <Button
         variant="outline"
         size="sm"
@@ -294,10 +302,8 @@ export default function TutorDetailPage() {
         <ArrowLeft size={14} /> Back
       </Button>
 
-      {/* Tutor Info Card */}
       <Card className="overflow-hidden">
         <CardHeader className="bg-muted/40 p-4 lg:p-6">
-          {/* ... (Tutor Avatar, Name, Email, Phone, Gender, Birthdate - as before) ... */}
           <div className="flex flex-col sm:flex-row items-start gap-4 lg:gap-6">
             <div className="flex items-start gap-4 flex-grow">
               <Avatar className="h-20 w-20 lg:h-24 lg:w-24 border flex-shrink-0">
@@ -348,7 +354,6 @@ export default function TutorDetailPage() {
         )}
       </Card>
 
-      {/* Assigned Students Card */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
@@ -365,10 +370,8 @@ export default function TutorDetailPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[60px] pl-4">Avatar</TableHead>{" "}
-                    {/* Adjusted padding */}
-                    <TableHead className="pl-2">Full Name</TableHead>{" "}
-                    {/* Adjusted padding */}
+                    <TableHead className="w-[60px] pl-4">Avatar</TableHead>
+                    <TableHead className="pl-2">Full Name</TableHead>
                     <TableHead>Email</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -376,8 +379,6 @@ export default function TutorDetailPage() {
                   {tutor.students.map((student) => (
                     <TableRow key={student.id}>
                       <TableCell className="pl-4">
-                        {" "}
-                        {/* Adjusted padding */}
                         <Avatar className="h-9 w-9 border">
                           <AvatarImage
                             src={student.avatarUrl ?? undefined}
@@ -389,8 +390,6 @@ export default function TutorDetailPage() {
                         </Avatar>
                       </TableCell>
                       <TableCell className="font-medium pl-2">
-                        {" "}
-                        {/* Adjusted padding */}
                         <Link
                           href={`/students/${student.id}`}
                           className="hover:underline hover:text-primary"
@@ -412,7 +411,6 @@ export default function TutorDetailPage() {
         </CardContent>
       </Card>
 
-      {/* Tutor Schedule Card - UPDATED */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
@@ -420,24 +418,19 @@ export default function TutorDetailPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          {" "}
-          {/* Remove padding */}
           {loadingSchedules ? (
             <div className="p-6">
-              {" "}
-              {/* Add padding for skeleton */}
-              <Skeleton className="h-20 w-full" />
+              <Skeleton className="h-40 w-full" />
             </div>
           ) : scheduleError ? (
             <p className="p-6 text-center text-destructive italic">
               Error loading schedules: {scheduleError}
             </p>
-          ) : schedules.length > 0 ? ( // Check updated schedules state
+          ) : schedules.length > 0 ? (
             <ScheduleComponent
               schedules={schedules}
-              showStudentColumn={true} // Show student column
-              showTutorColumn={false} // Hide tutor column on their own page
-              // Add other props if needed
+              showStudentColumn={true}
+              showTutorColumn={false}
             />
           ) : (
             <p className="p-6 text-center text-muted-foreground italic">
