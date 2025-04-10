@@ -1,7 +1,7 @@
 # eTutoring
 
 ## 🚀 Overview
-eTutoring is an online learning management system designed to manage students and tutors. It provides real-time communication, course management, and scheduling functionalities.
+eTutoring is an online learning management system designed to manage students and tutors. It provides real-time communication, and scheduling functionalities.
 
 ## 📌 Features
 - **User Roles:**
@@ -21,7 +21,7 @@ eTutoring is an online learning management system designed to manage students an
 - **Frontend:** Next.js 15.2.4 (App Router), React 18.2, Tailwind CSS, ShadCN UI
 - **Backend:** Next.js API routes, Supabase, Prisma
 - **Database & Object Storage:** Supabase
-- **Messaging:** GetStream
+- **Messaging:** Stream
 - **Email Service:** Nodemailer & Larksuite (SMTP)
 - **Meeting & Scheduling:** @react-big-calendar, Daily.co
 - **Deployment:** Coolify (CI/CD from GitHub)
@@ -32,7 +32,8 @@ eTutoring is an online learning management system designed to manage students an
 - **Node.js** (v18+)
 - **npm**
 - **Supabase Account**
-- **Resend API Key**
+- **Daily API Key**
+- **Stream API Key**
 
 ### 2️⃣ Installation
 Clone the repository:
@@ -45,10 +46,26 @@ Install dependencies
 npm install
 ```
 ### 3️⃣ Configuration
-Create a `.env` file in the root directory and add the required environment variables:
+Copy a `.env` file from `.env.example` in the root directory and add the required environment variables:
 ```
-DATABASE_URL=your-supabase-url
-RESEND_API_KEY=your-resend-api-key
+DATABASE_URL="postgresql://postgres:<password>@<server-ip>/postgres?schema=public"
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+NEXT_PUBLIC_SUPABASE_STORAGE_URL=
+SUPABASE_DOCUMENTS_BUCKET= 
+SUPABASE_IMAGES_BUCKET=
+JWT Config
+JWT_SECRET=
+JWT_EXPIRES_IN=3600 # 1 hour
+NEXT_PUBLIC_STREAM_API_KEY=
+STREAM_SECRET=
+SMTP_HOST=
+SMTP_PORT=465
+SMTP_USER=hello@example.com
+SMTP_PASS=
+DAILY_API_KEY=
+
 ```
 ### 4️⃣ Running the Project
 Start the development server
@@ -62,7 +79,6 @@ Run the following command to apply database migrations:
 ```
 npx prisma migrate dev
 ```
-
 ### 6️⃣ Deployment with Coolify
 This project is automatically deployed using Coolify with CI/CD from Github.
 
@@ -81,4 +97,5 @@ or Overide Build command at Vercel Build & Developments Settings with `prisma ge
 
 # 👨‍💻 Contributors
 - [NGUYEN THAI BINH](https://github.com/Nabi188)
-- [LO MINH TUAN](#)
+- [LO MINH TUAN](https://github.com/TuanBonn)
+- [NGUYEN TUAN DUONG](https://github.com/Gnoud34)
