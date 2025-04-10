@@ -1,84 +1,3 @@
-// "use client";
-
-// import { useState, useEffect } from "react";
-// import { useParams } from "next/navigation";
-
-// interface DocumentDetail {
-//   id: string;
-//   text: string;
-//   userId: string;
-//   fileName: string;
-//   documentUrl: string;
-//   createdAt: string;
-// }
-
-// export default function DocumentDetailPage() {
-//   const { id } = useParams();
-//   const [document, setDocument] = useState<DocumentDetail | null>(null);
-//   const [loading, setLoading] = useState<boolean>(true);
-//   const [error, setError] = useState<string | null>(null);
-
-//   useEffect(() => {
-//     async function fetchDocument() {
-//       if (!id) return;
-
-//       try {
-//         const response = await fetch(`/api/documents?id=${id}`);
-//         if (!response.ok) {
-//           throw new Error(`HTTP error: ${response.status}`);
-//         }
-//         const data = await response.json();
-//         if (data.success && data.data) {
-//           setDocument(data.data);
-//           setLoading(false);
-//         } else {
-//           setError(data.message || "Failed to load document.");
-//           setLoading(false);
-//         }
-//       } catch (err: any) {
-//         setError(err.message || "An unexpected error occurred.");
-//         setLoading(false);
-//       }
-//     }
-
-//     fetchDocument();
-//   }, [id]);
-
-//   if (loading) {
-//     return <div>Loading document details...</div>;
-//   }
-
-//   if (error) {
-//     return <div>Error: {error}</div>;
-//   }
-
-//   if (!document) {
-//     return <div>Document not found.</div>;
-//   }
-
-//   return (
-//     <div>
-//       <h1>Document Details</h1>
-//       <h2>{document.fileName}</h2>
-//       <p>ID: {document.id}</p>
-//       <p>Text: {document.text}</p>
-//       <p>User ID: {document.userId}</p>
-//       <p>
-//         Document URL:{" "}
-//         <a
-//           href={document.documentUrl}
-//           target="_blank"
-//           rel="noopener noreferrer"
-//         >
-//           {document.documentUrl}
-//         </a>
-//       </p>
-//       <p>Created At: {new Date(document.createdAt).toLocaleString()}</p>
-//     </div>
-//   );
-// }
-
-// app/documents/[id]/page.tsx
 "use client";
 
 import { useState, useEffect } from "react";
@@ -103,7 +22,6 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-// --- Interfaces ---
 interface UserInfo {
   id: string;
   fullName: string | null;
@@ -118,9 +36,7 @@ interface DocumentDetail {
   createdAt: string;
   user: UserInfo;
 }
-// ---
 
-// --- Hàm Helper ---
 const getInitials = (name: string | null | undefined): string => {
   if (!name) return "?";
   const names = name.split(" ");
@@ -147,8 +63,6 @@ const formatDateTime = (
     return "Lỗi ngày";
   }
 };
-// const renderDetail = ... // Không cần dùng ở đây nữa nếu không hiển thị dạng key-value đơn giản
-// ---
 
 export default function DocumentDetailPage() {
   const { id } = useParams();
@@ -159,7 +73,6 @@ export default function DocumentDetailPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // ... (code fetch document như cũ) ...
     async function fetchDocument() {
       if (!documentId) {
         setError("ID tài liệu không hợp lệ.");
@@ -175,9 +88,7 @@ export default function DocumentDetailPage() {
           try {
             const errorData = await response.json();
             errorMsg = errorData.message || errorMsg;
-          } catch {
-            /* ignore */
-          }
+          } catch {}
           throw new Error(errorMsg);
         }
         const data = await response.json();
@@ -204,9 +115,7 @@ export default function DocumentDetailPage() {
     fetchDocument();
   }, [documentId]);
 
-  // --- Render Loading ---
   if (loading) {
-    // ... (JSX Skeleton như cũ) ...
     return (
       <div className="container mx-auto p-4 lg:p-6 space-y-4 animate-pulse">
         {" "}
@@ -250,9 +159,8 @@ export default function DocumentDetailPage() {
       </div>
     );
   }
-  // --- Render Error or Not Found ---
+
   if (error || !document) {
-    // ... (JSX Error/Not Found như cũ) ...
     return (
       <div className="container mx-auto p-4 pt-10 text-center">
         {" "}
@@ -277,7 +185,6 @@ export default function DocumentDetailPage() {
     );
   }
 
-  // --- Render Chính ---
   return (
     <div className="container mx-auto p-4 lg:p-6 space-y-4">
       <Button
@@ -300,7 +207,6 @@ export default function DocumentDetailPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="grid md:grid-cols-2 gap-x-8 gap-y-6 p-4 lg:p-6 text-sm">
-          {/* Cột trái: Link và Preview */}
           <div className="space-y-4">
             <div>
               <dt className="font-semibold text-muted-foreground flex items-center gap-1.5 mb-1">
@@ -348,7 +254,6 @@ export default function DocumentDetailPage() {
             </div>
           </div>
 
-          {/* Cột phải: Thông tin Meta */}
           <div className="space-y-4 md:border-l md:pl-8">
             <div>
               <dt className="font-semibold text-muted-foreground flex items-center gap-1.5 mb-1">
@@ -392,7 +297,6 @@ export default function DocumentDetailPage() {
                 })}
               </dd>
             </div>
-            {/* ĐÃ BỎ PHẦN THÔNG TIN HỆ THỐNG */}
           </div>
         </CardContent>
       </Card>

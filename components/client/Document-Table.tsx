@@ -17,13 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  FileText,
-  ExternalLink,
-  Eye,
-  AlertCircle,
-  Search,
-} from "lucide-react";
+import { FileText, ExternalLink, Eye, AlertCircle, Search } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import {
@@ -85,7 +79,7 @@ const formatDateTime = (dateTimeString: string | Date | undefined): string => {
 export default function DocumentTable() {
   const [documents, setDocuments] = useState<DocumentListItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null); 
+  const [error, setError] = useState<string | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [previewDocument, setPreviewDocument] =
     useState<DocumentListItem | null>(null);
@@ -94,7 +88,7 @@ export default function DocumentTable() {
   useEffect(() => {
     let isMounted = true;
     setIsLoading(true);
-    setError(null); 
+    setError(null);
     setDocuments([]);
 
     async function fetchAllDocuments() {
@@ -121,10 +115,8 @@ export default function DocumentTable() {
         if (isMounted) {
           console.error("Error fetching documents:", err);
           setError(
-            err instanceof Error
-              ? err.message
-              : "Error fetching documents."
-          ); 
+            err instanceof Error ? err.message : "Error fetching documents."
+          );
           setDocuments([]);
         }
       } finally {
@@ -170,9 +162,7 @@ export default function DocumentTable() {
             <TableHeader>
               <TableRow>
                 <TableHead>File name</TableHead>
-                <TableHead className="hidden lg:table-cell">
-                  Author
-                </TableHead>
+                <TableHead className="hidden lg:table-cell">Author</TableHead>
                 <TableHead className="hidden sm:table-cell text-center">
                   Upload date
                 </TableHead>
@@ -197,7 +187,7 @@ export default function DocumentTable() {
                     </TableCell>
                   </TableRow>
                 ))
-              ) : error ? ( // <<< Sử dụng biến error đã được khai báo lại
+              ) : error ? (
                 <TableRow>
                   <TableCell
                     colSpan={4}
@@ -205,7 +195,7 @@ export default function DocumentTable() {
                   >
                     <div className="flex flex-col items-center justify-center">
                       <AlertCircle className="h-8 w-8 mb-1" />
-                      <span>{error}</span> 
+                      <span>{error}</span>
                     </div>
                   </TableCell>
                 </TableRow>

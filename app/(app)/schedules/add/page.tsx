@@ -1,4 +1,3 @@
-// File: /app/(app)/schedules/add/page.tsx
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -42,11 +41,10 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Skeleton } from "@/components/ui/skeleton"; // Import Skeleton
+import { Skeleton } from "@/components/ui/skeleton";
 
-// --- Types ---
 interface TutorStudentPair {
-  id: string; // TutorStudent ID
+  id: string;
   tutorId: string;
   studentId: string;
   tutorName: string | null;
@@ -60,7 +58,6 @@ interface CurrentUserData {
   role: UserRole;
 }
 
-// --- Zod Schema for Validation ---
 const formSchema = z.object({
   tutorStudentId: z
     .string()
@@ -74,7 +71,6 @@ const formSchema = z.object({
   note: z.string().max(500, "Note cannot exceed 500 characters.").optional(),
 });
 
-// --- Slot Times (for reference/display if needed) ---
 const slotTimes: { [key: number]: { start: string; end: string } } = {
   1: { start: "07:10", end: "08:40" },
   2: { start: "08:50", end: "10:20" },
@@ -86,7 +82,6 @@ const slotTimes: { [key: number]: { start: string; end: string } } = {
   8: { start: "19:30", end: "21:00" },
 };
 
-// --- Component ---
 export default function AddSchedulePage() {
   const router = useRouter();
   const [tutorStudentPairs, setTutorStudentPairs] = useState<
@@ -97,27 +92,24 @@ export default function AddSchedulePage() {
   const [error, setError] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null); // null = checking, false = not admin, true = admin
 
-  // 1. Initialize Form
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       tutorStudentId: "",
-      date: undefined, // Start with no date selected
+      date: undefined,
       slot: undefined,
       note: "",
     },
   });
 
-  // 2. Fetch necessary data (Admin check & TutorStudent pairs)
   useEffect(() => {
     const checkAdminAndFetchPairs = async () => {
       setIsLoadingPairs(true);
       setError(null);
       try {
-        // Check Admin Role
         const userRes = await fetch("/api/auth/me");
         if (!userRes.ok) {
-          if (userRes.status === 401) router.push("/login"); // Redirect if not logged in
+          if (userRes.status === 401) router.push("/login");
           throw new Error("Failed to fetch user data.");
         }
         const userData: CurrentUserData = await userRes.json();
@@ -125,22 +117,18 @@ export default function AddSchedulePage() {
           setIsAdmin(false);
           setError("Access Denied: Only Admins can create schedules.");
           toast.error("Access Denied: Only Admins can create schedules.");
-          // Optional: Redirect non-admins away
-          // router.push('/');
-          setIsLoadingPairs(false); // Stop loading as we won't fetch pairs
+          setIsLoadingPairs(false);
           return;
         }
-        setIsAdmin(true); // User is admin
+        setIsAdmin(true);
 
-        // Fetch Tutor-Student pairs
         const pairsRes = await fetch("/api/tutorstudents");
         if (!pairsRes.ok) {
           throw new Error("Failed to fetch Tutor-Student pairs.");
         }
-        // API /api/tutorstudents returns the raw array directly based on previous code
+
         const pairsData: any[] = await pairsRes.json();
 
-        // Map data to the expected format
         const formattedPairs: TutorStudentPair[] = pairsData.map((pair) => ({
           id: pair.id,
           tutorId: pair.tutorId,
@@ -164,20 +152,18 @@ export default function AddSchedulePage() {
     checkAdminAndFetchPairs();
   }, [router]);
 
-  // 3. Handle Form Submission
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
     setError(null);
 
     try {
-      // Format date to YYYY-MM-DD string for the API
       const formattedDate = format(values.date, "yyyy-MM-dd");
 
       const apiPayload = {
         tutorStudentId: values.tutorStudentId,
         date: formattedDate,
         slot: values.slot,
-        note: values.note || null, // Send null if empty
+        note: values.note || null,
       };
 
       const response = await fetch("/api/schedules/add", {
@@ -189,9 +175,7 @@ export default function AddSchedulePage() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        // Handle validation errors from API specifically
         if (response.status === 400 && result.errors) {
-          // Example: Set form errors using setError from react-hook-form
           Object.entries(result.errors).forEach(([field, messages]) => {
             if (Array.isArray(messages) && messages.length > 0) {
               form.setError(field as keyof typeof formSchema.shape, {
@@ -202,7 +186,6 @@ export default function AddSchedulePage() {
           });
           throw new Error(result.message || "Validation failed.");
         } else if (response.status === 409) {
-          // Handle conflict error
           form.setError("slot", {
             type: "manual",
             message: result.message || "Slot conflict",
@@ -215,9 +198,7 @@ export default function AddSchedulePage() {
       }
 
       toast.success("Schedule created successfully!");
-      form.reset(); // Reset form after successful submission
-      // Optional: Redirect to schedule list page
-      // router.push('/schedules');
+      form.reset();
     } catch (err: unknown) {
       const message =
         err instanceof Error
@@ -231,9 +212,6 @@ export default function AddSchedulePage() {
     }
   };
 
-  // --- Render Logic ---
-
-  // Show loading skeleton while checking admin status or loading pairs
   if (isAdmin === null || (isAdmin === true && isLoadingPairs)) {
     return (
       <div className="container mx-auto p-4 lg:p-6 space-y-6">
@@ -255,7 +233,6 @@ export default function AddSchedulePage() {
     );
   }
 
-  // Show access denied message if not admin
   if (isAdmin === false) {
     return (
       <div className="container mx-auto p-4 lg:p-6">
@@ -277,7 +254,6 @@ export default function AddSchedulePage() {
     );
   }
 
-  // Render form if admin and data loaded (or loading finished with error but is admin)
   return (
     <div className="container mx-auto p-4 lg:p-6 space-y-6">
       <Button
@@ -297,15 +273,13 @@ export default function AddSchedulePage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {error &&
-            !isLoadingPairs && ( // Show error if loading pairs failed
-              <p className="text-sm text-destructive mb-4 text-center p-4 bg-destructive/10 rounded-md">
-                {error}
-              </p>
-            )}
+          {error && !isLoadingPairs && (
+            <p className="text-sm text-destructive mb-4 text-center p-4 bg-destructive/10 rounded-md">
+              {error}
+            </p>
+          )}
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              {/* Tutor-Student Pair Selection */}
               <FormField
                 control={form.control}
                 name="tutorStudentId"
@@ -348,7 +322,6 @@ export default function AddSchedulePage() {
                 )}
               />
 
-              {/* Date Selection */}
               <FormField
                 control={form.control}
                 name="date"
@@ -366,7 +339,7 @@ export default function AddSchedulePage() {
                             )}
                           >
                             {field.value ? (
-                              format(field.value, "PPP") // More readable format e.g., Dec 25th, 2024
+                              format(field.value, "PPP")
                             ) : (
                               <span>Pick a date</span>
                             )}
@@ -381,7 +354,7 @@ export default function AddSchedulePage() {
                           onSelect={field.onChange}
                           disabled={(date) =>
                             date < new Date(new Date().setHours(0, 0, 0, 0))
-                          } // Disable past dates
+                          }
                           initialFocus
                         />
                       </PopoverContent>
@@ -391,7 +364,6 @@ export default function AddSchedulePage() {
                 )}
               />
 
-              {/* Slot Selection */}
               <FormField
                 control={form.control}
                 name="slot"
@@ -423,7 +395,6 @@ export default function AddSchedulePage() {
                 )}
               />
 
-              {/* Note Input */}
               <FormField
                 control={form.control}
                 name="note"
@@ -435,7 +406,7 @@ export default function AddSchedulePage() {
                         placeholder="Add any notes for this schedule..."
                         className="resize-none"
                         {...field}
-                        value={field.value ?? ""} // Handle null value
+                        value={field.value ?? ""}
                       />
                     </FormControl>
                     <FormDescription>Max 500 characters.</FormDescription>

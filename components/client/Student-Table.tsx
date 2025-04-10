@@ -323,7 +323,7 @@ export default function StudentsTable() {
             />
           </div>
 
-          {selectedStudentsCount > 0 ? ( // Show assign controls only when students are selected
+          {selectedStudentsCount > 0 ? (
             tutors.length > 0 ? (
               <div className="flex items-center justify-end gap-2 w-full sm:w-auto flex-wrap">
                 <span className="text-sm font-medium whitespace-nowrap">

@@ -24,7 +24,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-// --- Types (Ensure these match your actual data structure) ---
 type UserRole = "ADMIN" | "TUTOR" | "STUDENT" | null;
 
 interface UserInfo {
@@ -35,8 +34,8 @@ interface UserInfo {
 
 export interface ScheduleData {
   id: string;
-  startTime: string | Date; // Allow both string and Date
-  endTime: string | Date; // Allow both string and Date
+  startTime: string | Date;
+  endTime: string | Date;
   attendance: boolean | null;
   note: string | null;
   meetingUrl: string | null;
@@ -45,7 +44,7 @@ export interface ScheduleData {
     Tutor: UserInfo | null;
     Student: UserInfo | null;
   } | null;
-  createdAt?: string | Date | null; // Optional, added based on usage in homepage
+  createdAt?: string | Date | null;
 }
 
 export interface ScheduleComponentProps {
@@ -63,7 +62,6 @@ export interface ScheduleComponentProps {
   isUpdatingAttendanceMap?: { [key: string]: boolean };
 }
 
-// --- Helper Functions ---
 const getInitials = (name: string | null | undefined): string => {
   if (!name) return "?";
   const names = name.trim().split(" ");
@@ -74,18 +72,16 @@ const getInitials = (name: string | null | undefined): string => {
   );
 };
 
-// Simplified renderDetail for fallback - relies on default text color
 const renderText = (
   value: string | number | null | undefined,
   fallback = "N/A"
 ): React.ReactNode => {
   if (value === null || value === undefined || value === "") {
-    // Use standard muted foreground color from theme
     return (
       <span className="text-xs text-muted-foreground italic">{fallback}</span>
     );
   }
-  // Render value directly, inheriting color
+
   return value;
 };
 
@@ -98,13 +94,12 @@ const formatDateTime = (dateTime: string | Date | null | undefined): string => {
       return "Invalid Date";
     }
     return dateObj.toLocaleString("en-GB", {
-      // Use English locale for consistency DD/MM/YYYY HH:MM
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
-      hour12: false, // Use 24-hour format for clarity if needed
+      hour12: false,
     });
   } catch (e) {
     console.error("Error formatting date:", dateTime, e);
@@ -112,7 +107,6 @@ const formatDateTime = (dateTime: string | Date | null | undefined): string => {
   }
 };
 
-// --- Component ---
 const ScheduleComponent: React.FC<ScheduleComponentProps> = ({
   schedules,
   showTutorColumn = true,
@@ -134,7 +128,6 @@ const ScheduleComponent: React.FC<ScheduleComponentProps> = ({
     router.push(`/schedules/${scheduleId}`);
   };
 
-  // Helper to get display properties for attendance status
   const getAttendanceDisplay = (
     status: boolean | null
   ): {
@@ -147,7 +140,7 @@ const ScheduleComponent: React.FC<ScheduleComponentProps> = ({
         text: "Present",
         variant: "success",
         className:
-          "text-success-foreground border border-green-300 dark:border-green-700 ", // Example contrast class
+          "text-success-foreground border border-green-300 dark:border-green-700 ",
       };
     if (status === false)
       return {
@@ -168,7 +161,7 @@ const ScheduleComponent: React.FC<ScheduleComponentProps> = ({
       <div
         className={cn(
           "text-center py-10 text-muted-foreground italic",
-          className // Apply className here too for consistency
+          className
         )}
       >
         No schedules available.
@@ -177,11 +170,9 @@ const ScheduleComponent: React.FC<ScheduleComponentProps> = ({
   }
 
   return (
-    // Apply className to the wrapper div
     <div className={cn("rounded-md border overflow-hidden", className)}>
       <Table>
         <TableHeader>
-          {/* FIXED: Removed whitespace between children of TableRow */}
           <TableRow>
             {showTutorColumn && (
               <TableHead className="pl-4 w-[200px]">Tutor</TableHead>
@@ -204,22 +195,18 @@ const ScheduleComponent: React.FC<ScheduleComponentProps> = ({
             const isLoading = isUpdatingAttendanceMap[schedule.id] ?? false;
 
             const canMarkAttendance = !!(
-              (
-                currentUserRole &&
-                currentUserId &&
-                tutor && // Ensure tutor exists to check ID
-                (currentUserRole === "ADMIN" ||
-                  (currentUserRole === "TUTOR" &&
-                    currentUserId === tutor.id)) &&
-                onAttendanceChange
-              ) // Check if the handler function is provided
+              currentUserRole &&
+              currentUserId &&
+              tutor &&
+              (currentUserRole === "ADMIN" ||
+                (currentUserRole === "TUTOR" && currentUserId === tutor.id)) &&
+              onAttendanceChange
             );
 
             const attendanceInfo = getAttendanceDisplay(schedule.attendance);
 
             return (
               <TableRow key={schedule.id} className="text-sm">
-                {/* Tutor */}
                 {showTutorColumn && (
                   <TableCell className="font-medium py-2 pl-4">
                     {tutor ? (
@@ -248,7 +235,6 @@ const ScheduleComponent: React.FC<ScheduleComponentProps> = ({
                     )}
                   </TableCell>
                 )}
-                {/* Student */}
                 {showStudentColumn && (
                   <TableCell className="font-medium py-2 pl-2">
                     {student ? (
@@ -273,24 +259,21 @@ const ScheduleComponent: React.FC<ScheduleComponentProps> = ({
                         </span>
                       </Link>
                     ) : (
-                      renderText(null) // Render N/A if student is null
+                      renderText(null)
                     )}
                   </TableCell>
                 )}
-                {/* Times */}
                 <TableCell className="py-2">
                   {formatDateTime(schedule.startTime)}
                 </TableCell>
                 <TableCell className="py-2">
                   {formatDateTime(schedule.endTime)}
                 </TableCell>
-                {/* Note */}
                 <TableCell className="hidden md:table-cell max-w-[150px] truncate py-2">
                   {schedule.note}
                 </TableCell>
-                {/* Attendance */}
                 <TableCell className="text-center py-1">
-                  {canMarkAttendance && onAttendanceChange ? ( // Ensure handler exists
+                  {canMarkAttendance && onAttendanceChange ? (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild disabled={isLoading}>
                         <Button
@@ -313,7 +296,7 @@ const ScheduleComponent: React.FC<ScheduleComponentProps> = ({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="center">
                         <DropdownMenuItem
-                          onSelect={() => onAttendanceChange(schedule.id, true)} // Call handler
+                          onSelect={() => onAttendanceChange(schedule.id, true)}
                           disabled={isLoading || schedule.attendance === true}
                           className="focus:bg-green-100/50 focus:text-green-700"
                         >
@@ -323,7 +306,7 @@ const ScheduleComponent: React.FC<ScheduleComponentProps> = ({
                         <DropdownMenuItem
                           onSelect={() =>
                             onAttendanceChange(schedule.id, false)
-                          } // Call handler
+                          }
                           disabled={isLoading || schedule.attendance === false}
                           className="focus:bg-red-100/50 focus:text-red-700"
                         >
@@ -333,7 +316,6 @@ const ScheduleComponent: React.FC<ScheduleComponentProps> = ({
                       </DropdownMenuContent>
                     </DropdownMenu>
                   ) : (
-                    // Display static badge if cannot mark attendance
                     <Badge
                       variant={attendanceInfo.variant}
                       className={cn("text-xs", attendanceInfo.className)}
@@ -342,7 +324,6 @@ const ScheduleComponent: React.FC<ScheduleComponentProps> = ({
                     </Badge>
                   )}
                 </TableCell>
-                {/* Meeting */}
                 <TableCell className="text-center py-2">
                   {schedule.meetingUrl ? (
                     <Button
@@ -366,14 +347,13 @@ const ScheduleComponent: React.FC<ScheduleComponentProps> = ({
                     </span>
                   )}
                 </TableCell>
-                {/* Details */}
                 <TableCell className="text-right py-2 pr-4">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => handleViewDetails(schedule.id)}
                     title="View Details"
-                    className="h-8 px-2" // Consistent height/padding
+                    className="h-8 px-2"
                   >
                     <Info className="h-4 w-4" />
                   </Button>

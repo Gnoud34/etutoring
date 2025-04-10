@@ -5,19 +5,11 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   Loader2,
-  AlertTriangle,
   ArrowLeft,
-  User,
-  GraduationCap,
   Clock,
   CalendarCheck2,
   StickyNote,
   Video,
-  CheckCircle2,
-  XCircle,
-  Info,
-  UserCheck,
-  ExternalLink,
   ChevronDown,
   Check,
   X,
@@ -37,11 +29,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -49,7 +36,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 
-// --- Types ---
 type UserRole = "ADMIN" | "TUTOR" | "STUDENT" | null;
 interface CurrentUserData {
   id: string;
@@ -268,7 +254,6 @@ export default function ScheduleDetailPage() {
     };
   };
 
-  // --- Render Logic ---
   if (isLoading) {
     return (
       <div className="container mx-auto p-4 lg:p-6 space-y-6">
@@ -360,7 +345,6 @@ export default function ScheduleDetailPage() {
         )}
       </div>
 
-      {/* Card 1: Info + Attendance */}
       <Card>
         <CardContent className="p-5 sm:p-6 space-y-5">
           {/* Tutor & Student Info Section */}
@@ -524,7 +508,6 @@ export default function ScheduleDetailPage() {
         </CardContent>
       </Card>
 
-      {/* Card 2: Meeting Iframe */}
       <Card>
         <CardHeader>
           {" "}
