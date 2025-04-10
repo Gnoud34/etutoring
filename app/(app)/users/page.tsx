@@ -1,7 +1,5 @@
-// app/users/page.tsx
-'use client'; // Đánh dấu là Client Component
-
-import React, { useState, useEffect } from 'react';
+"use client";
+import React, { useState, useEffect } from "react";
 
 interface User {
   id: string;
@@ -14,9 +12,7 @@ interface User {
   phoneNumber: string | null;
   address: string | null;
   avatarUrl: string | null;
-  createdAt: Date; 
-
-
+  createdAt: Date;
 }
 
 const UsersPage = () => {
@@ -26,21 +22,20 @@ const UsersPage = () => {
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const response = await fetch('/api/users'); // Call API endpoint
+        const response = await fetch("/api/users");
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
         }
         const data = await response.json();
         setUsers(data);
-} catch (e: unknown) {
-    let errorMessage = 'Error while take infor.';
-    if (e instanceof Error) {
-        errorMessage = e.message;
-    }
-    setError(errorMessage);
-    console.error("Fetch error:", e);
-}
-  
+      } catch (e: unknown) {
+        let errorMessage = "Error while take infor.";
+        if (e instanceof Error) {
+          errorMessage = e.message;
+        }
+        setError(errorMessage);
+        console.error("Fetch error:", e);
+      }
     };
 
     fetchUsers();
@@ -56,8 +51,6 @@ const UsersPage = () => {
       <table border={1} cellPadding={10}>
         <thead>
           <tr>
-            {/* <th>ID</th> */}
-            {/* <th>Avatar</th> */}
             <th>Name</th>
             <th>Email</th>
             <th>Username</th>
@@ -72,20 +65,16 @@ const UsersPage = () => {
         <tbody>
           {users.map((user) => (
             <tr key={user.id}>
-              {/* <td>{user.id}</td> */}
-              {/* <td>
-                {user.avatarUrl ? (
-                  <img src={user.avatarUrl} alt="Avatar" width={50} height={50} />
-                ) : (
-                  "N/A"
-                )}
-              </td> */}
               <td>{user.fullName}</td>
               <td>{user.email}</td>
               <td>{user.username ?? "N/A"}</td>
               <td>{user.role}</td>
               <td>{user.gender ?? "N/A"}</td>
-              <td>{user.dateOfBirth ? new Date(user.dateOfBirth).toLocaleDateString(): "N/A"}</td>
+              <td>
+                {user.dateOfBirth
+                  ? new Date(user.dateOfBirth).toLocaleDateString()
+                  : "N/A"}
+              </td>
               <td>{user.phoneNumber ?? "N/A"}</td>
               <td>{user.address ?? "N/A"}</td>
               <td>{new Date(user.createdAt).toLocaleDateString()}</td>

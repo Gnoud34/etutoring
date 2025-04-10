@@ -1,5 +1,3 @@
-// File: /app/(app)/students/[id]/page.tsx
-// Final version: Comments removed, text/locales translated to English.
 "use client";
 
 import { useState, useEffect } from "react";
@@ -26,20 +24,13 @@ import {
 } from "@/components/ui/table";
 import { toast } from "sonner";
 
+import ScheduleComponent, { ScheduleData } from "@/components/client/Schedule";
+
 interface TutorInfo {
   id: string;
   fullName: string | null;
   avatarUrl?: string | null;
   email: string;
-}
-
-interface Schedule {
-  id: string;
-  startTime: string;
-  endTime: string;
-  attendance: boolean | null;
-  note: string | null;
-  tutorName: string;
 }
 
 interface Student {
@@ -52,10 +43,9 @@ interface Student {
   phoneNumber: string | null;
   address: string | null;
   tutors: TutorInfo[];
-  schedules: Schedule[];
 }
 
-const getInitials = (name: string | null | undefined) => {
+const getInitials = (name: string | null | undefined): string => {
   if (!name) return "?";
   const names = name.trim().split(" ");
   if (names.length === 1) return names[0][0]?.toUpperCase() || "?";
@@ -65,27 +55,42 @@ const getInitials = (name: string | null | undefined) => {
   );
 };
 
-const formattedDateOfBirth = (dateString: string | null) =>
-  dateString
-    ? new Date(dateString).toLocaleDateString("en-GB", {
-        // Use en-GB for DD/MM/YYYY
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      })
-    : null;
+const formattedDateOfBirth = (dateString: string | null): string | null => {
+  if (!dateString) return null;
+  try {
+    const date = new Date(dateString);
+
+    const utcDate = new Date(
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate()
+    );
+    return utcDate.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  } catch (e) {
+    console.error("Error formatting date:", e);
+    return dateString;
+  }
+};
 
 const renderDetail = (
   value: string | number | null | undefined,
   fallback = "N/A"
-) => {
+): React.ReactNode => {
   if (value === null || value === undefined || value === "") {
     return (
       <span className="italic text-xs text-muted-foreground">{fallback}</span>
     );
   }
   if (typeof value === "string" || typeof value === "number") return value;
-  return fallback;
+
+  return (
+    <span className="italic text-xs text-muted-foreground">{fallback}</span>
+  );
 };
 
 export default function StudentDetailPage() {
@@ -96,12 +101,17 @@ export default function StudentDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const [schedules, setSchedules] = useState<ScheduleData[]>([]);
+  const [loadingSchedules, setLoadingSchedules] = useState(true);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
+
   useEffect(() => {
     async function fetchStudent() {
       if (!studentId) {
         setError("Invalid or missing Student ID.");
         toast.error("Invalid or missing Student ID.");
         setLoading(false);
+        setLoadingSchedules(false);
         return;
       }
 
@@ -109,29 +119,27 @@ export default function StudentDetailPage() {
       setError(null);
 
       try {
-        const response = await fetch(`/api/students?id=${studentId}`); // Use query param
-
+        const response = await fetch(`/api/students?id=${studentId}`);
         let result;
         try {
           result = await response.json();
         } catch (jsonError) {
-          console.error("Failed to parse JSON response:", jsonError);
           throw new Error(
             `HTTP error ${response.status}: ${response.statusText}. Could not get valid JSON from server.`
           );
         }
 
         if (!response.ok) {
-          const errorMessage = result?.message || response.statusText;
-          throw new Error(`HTTP error ${response.status}: ${errorMessage}`);
+          const errorMessage =
+            result?.message ||
+            `Failed to fetch student data (${response.status})`;
+          throw new Error(errorMessage);
         }
-
         if (!result.success) {
           throw new Error(
-            result.message || "Request failed with no specific error message."
+            result.message || "Request failed to get student data."
           );
         }
-
         setStudent(result.data as Student);
       } catch (err) {
         console.error("Error loading student info:", err);
@@ -141,13 +149,62 @@ export default function StudentDetailPage() {
             : "An unknown error occurred while fetching student data.";
         setError(errorMessage);
         toast.error(errorMessage);
+        setLoadingSchedules(false);
       } finally {
         setLoading(false);
       }
     }
-
     fetchStudent();
   }, [studentId]);
+
+  useEffect(() => {
+    if (loading || !student?.id) {
+      if (!loading && error) {
+        setLoadingSchedules(false);
+      }
+      return;
+    }
+
+    async function fetchStudentSchedules() {
+      setLoadingSchedules(true);
+      setScheduleError(null);
+      try {
+        const response = await fetch("/api/schedules");
+        const result = await response.json();
+
+        if (result.success && Array.isArray(result.data)) {
+          const relevantSchedules = result.data.filter(
+            (sch: any) => sch.tutorStudent?.Student?.id === student.id
+          );
+          const schedulesWithDates = relevantSchedules.map((s: any) => ({
+            ...s,
+
+            startTime: s.startTime ? new Date(s.startTime) : new Date(),
+            endTime: s.endTime ? new Date(s.endTime) : new Date(),
+          }));
+          setSchedules(schedulesWithDates);
+        } else {
+          throw new Error(
+            result.message || "Failed to load schedules from API"
+          );
+        }
+      } catch (err) {
+        console.error("Error loading schedules for student:", err);
+        const scheduleErrorMessage =
+          err instanceof Error ? err.message : "Could not load schedules.";
+        setScheduleError(scheduleErrorMessage);
+
+        if (!error) {
+          toast.error(scheduleErrorMessage);
+        }
+        setSchedules([]);
+      } finally {
+        setLoadingSchedules(false);
+      }
+    }
+
+    fetchStudentSchedules();
+  }, [student?.id, loading, error]);
 
   if (loading) {
     return (
@@ -187,6 +244,7 @@ export default function StudentDetailPage() {
         <Card>
           <CardHeader>
             <Skeleton className="h-6 w-40" />
+            <Skeleton className="h-4 w-32 mt-1" />
           </CardHeader>
           <CardContent>
             <Skeleton className="h-10 w-full" />
@@ -228,7 +286,7 @@ export default function StudentDetailPage() {
             onClick={() => router.back()}
             className="flex items-center gap-2 mx-auto"
           >
-            <ArrowLeft size={16} /> Go Back to List
+            <ArrowLeft size={16} /> Go Back
           </Button>
         </div>
       </div>
@@ -264,7 +322,6 @@ export default function StudentDetailPage() {
                 <CardDescription>{student.email}</CardDescription>
               </div>
             </div>
-
             <div className="text-sm w-full sm:w-auto sm:text-right mt-2 sm:mt-1 flex-shrink-0">
               <dl className="space-y-1.5">
                 <div className="flex justify-between sm:justify-end items-center gap-2">
@@ -289,7 +346,6 @@ export default function StudentDetailPage() {
             </div>
           </div>
         </CardHeader>
-
         {student.address && (
           <CardContent className="p-4 lg:p-6 pt-4 text-sm border-t">
             <div>
@@ -305,8 +361,7 @@ export default function StudentDetailPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
-            <Users className="h-5 w-5 text-muted-foreground" />
-            Assigned Tutors
+            <Users className="h-5 w-5 text-muted-foreground" /> Assigned Tutors
           </CardTitle>
           <CardDescription>
             {student.tutors && student.tutors.length > 0
@@ -320,15 +375,15 @@ export default function StudentDetailPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[60px] pl-10">Avatar</TableHead>
-                    <TableHead className="pl-10">Full Name</TableHead>
+                    <TableHead className="w-[60px] pl-4">Avatar</TableHead>
+                    <TableHead className="pl-2">Full Name</TableHead>
                     <TableHead>Email</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {student.tutors.map((tutor) => (
                     <TableRow key={tutor.id}>
-                      <TableCell className="pl-10">
+                      <TableCell className="pl-4">
                         <Avatar className="h-9 w-9 border">
                           <AvatarImage
                             src={tutor.avatarUrl ?? undefined}
@@ -339,7 +394,7 @@ export default function StudentDetailPage() {
                           </AvatarFallback>
                         </Avatar>
                       </TableCell>
-                      <TableCell className="font-medium pl-10">
+                      <TableCell className="font-medium pl-2">
                         <Link
                           href={`/tutors/${tutor.id}`}
                           className="hover:underline hover:text-primary"
@@ -364,63 +419,27 @@ export default function StudentDetailPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
-            <CalendarDays className="h-5 w-5 text-muted-foreground" />
-            Schedule
+            <CalendarDays className="h-5 w-5 text-muted-foreground" /> Schedule
           </CardTitle>
-          <CardDescription>Recorded schedule for the student.</CardDescription>
         </CardHeader>
-        <CardContent>
-          {student.schedules && student.schedules.length > 0 ? (
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Tutor</TableHead>
-                    <TableHead>Start Time</TableHead>
-                    <TableHead>End Time</TableHead>
-                    <TableHead>Attendance</TableHead>
-                    <TableHead>Note</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {student.schedules.map((schedule) => (
-                    <TableRow key={schedule.id}>
-                      <TableCell className="font-medium">
-                        {schedule.tutorName || "N/A"}
-                      </TableCell>
-                      <TableCell>
-                        {new Date(schedule.startTime).toLocaleString("en-GB", {
-                          dateStyle: "short",
-                          timeStyle: "short",
-                        })}
-                      </TableCell>
-                      <TableCell>
-                        {new Date(schedule.endTime).toLocaleString("en-GB", {
-                          dateStyle: "short",
-                          timeStyle: "short",
-                        })}
-                      </TableCell>
-                      <TableCell>
-                        {schedule.attendance === true ? (
-                          <span className="text-green-600 font-medium">
-                            Present
-                          </span>
-                        ) : schedule.attendance === false ? (
-                          <span className="text-red-600 font-medium">
-                            Absent
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground">-</span>
-                        )}
-                      </TableCell>
-                      <TableCell>{renderDetail(schedule.note)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+        <CardContent className="p-0">
+          {loadingSchedules ? (
+            <div className="p-6">
+              {" "}
+              <Skeleton className="h-20 w-full" />
             </div>
+          ) : scheduleError ? (
+            <p className="p-6 text-center text-destructive italic">
+              Error loading schedules: {scheduleError}
+            </p>
+          ) : schedules.length > 0 ? (
+            <ScheduleComponent
+              schedules={schedules}
+              showStudentColumn={false}
+              showTutorColumn={true}
+            />
           ) : (
-            <p className="text-sm text-muted-foreground italic text-center py-4">
+            <p className="p-6 text-center text-muted-foreground italic">
               No schedule found for this student.
             </p>
           )}
