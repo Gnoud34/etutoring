@@ -5,7 +5,6 @@ import { z } from "zod"; // Import Zod for validation
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client"; // Import Prisma types
 
-<<<<<<<< <Temporary merge branch 1
 interface JwtPayload {
   userId: string;
   role: string;
@@ -15,22 +14,6 @@ interface AuthInfo {
   userId: string;
   role: string;
 }
-=========
-// API GET để lấy danh sách Schedule
-// export async function GET() {
-//   try {
-//     const schedules = await prisma.schedule.findMany({
-//       include: {
-//         tutorStudent: {
-//           include: {
-//             Student: { select: { fullName: true, email: true } },
-//             Tutor: { select: { fullName: true, email: true } },
-//           },
-//         },
-//       },
-//       // orderBy: { startTime: "asc" },
-//     });
->>>>>>>>> Temporary merge branch 2
 
 async function verifyAndGetAuthInfo(): Promise<AuthInfo | null> {
   const JWT_SECRET = process.env.JWT_SECRET;
@@ -54,7 +37,6 @@ async function verifyAndGetAuthInfo(): Promise<AuthInfo | null> {
   }
 }
 
-<<<<<<<<< Temporary merge branch 1
 const uuidSchema = z.string().uuid("Invalid ID format.");
 
 async function getScheduleById(scheduleId: string, authInfo: AuthInfo) {
@@ -222,35 +204,3 @@ export async function GET(request: NextRequest) {
     return await getAllSchedulesForUser(authInfo);
   }
 }
-=========
-export async function GET(req: Request) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const tutorId = searchParams.get("tutorId");
-    const studentId = searchParams.get("studentId");
-
-    const whereCondition: Record<string, unknown> = {};
-
-    if (tutorId) whereCondition["tutorStudent"] = { tutorId };
-    if (studentId) whereCondition["tutorStudent"] = { studentId };
-
-    const schedules = await prisma.schedule.findMany({
-      where: whereCondition,
-      include: {
-        tutorStudent: {
-          include: {
-            Student: { select: { fullName: true, email: true } },
-            Tutor: { select: { fullName: true, email: true } },
-          },
-        },
-      },
-      orderBy: { startTime: "asc" },
-    });
-
-    return NextResponse.json({ schedules });
-  } catch (error) {
-    console.error("Error fetching schedules:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
-  }
-}
->>>>>>>>> Temporary merge branch 2
