@@ -1,133 +1,80 @@
 import { NextResponse } from 'next/server';
+import jwt from "jsonwebtoken";
+import { cookies } from "next/headers";
 import { prisma } from '@/lib/prisma';
 import { sendTutorStudentUpdateEmail } from '@/lib/sendTutorStudentUpdateEmail';
 // import { sendTutorStudentUpdateEmail } from "@/lib/emails/sendTutorStudentUpdateEmail";
+interface JwtPayload {
+  userId: string;
+  [key: string]: unknown;
+}
 
+async function getVerifiedUserIdFromCookie(): Promise<string | null> {
+  const JWT_SECRET = process.env.JWT_SECRET;
+  if (!JWT_SECRET) {
+    console.error("[API User Edit] JWT_SECRET missing.");
+    return null;
+  }
+  try {
+    const cookieStore = cookies();
+    const tokenCookie = (await cookieStore).get("session_token");
+    if (!tokenCookie?.value) return null;
+    const payload = jwt.verify(tokenCookie.value, JWT_SECRET) as JwtPayload;
+    return payload?.userId ?? null;
+  } catch (error) {
+    console.error("[API User Edit] Token verification failed:", error);
+    return null;
+  }
+}
 
 export async function GET() {
-  try {
-    // Lấy danh sách tutor và tutor-student
-    const tutorStudents = await prisma.tutorStudent.findMany({
-      include: {
-        Student: {
-          select: {
-            fullName: true,
-            email: true,
-          },
-        },
-        Tutor: {
-          select: {
-            id: true,
-            fullName: true,
-            email: true,
-          },
-        },
-      },
-    });
-
-    const tutors = await prisma.user.findMany({
-      where: {
-        role: "TUTOR",
-      },
-      select: {
-        id: true,
-        fullName: true,
-        email: true,
-      },
-    });
-
-    return NextResponse.json({ tutorStudents, tutors });
-  } catch (error) {
-    console.error("Error fetching tutor students:", error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-  }
-}
-
-
-// export async function POST(req: Request) {
-//     try {
-//         const { updates } = await req.json();
-
-//         // Validate 'updates' format
-//         if (typeof updates !== 'object' || updates === null) {
-//             return NextResponse.json({ error: 'Invalid data format' }, { status: 400 });
-//         }
-
-//         const updatePromises = Object.entries(updates).map(async ([tutorStudentId, newTutorId]) => {
-//             if (typeof tutorStudentId !== 'string' || typeof newTutorId !== 'string') {
-//                 return { error: 'Invalid tutorStudentId or tutorId format' };
-//             }
-
-//             const tutorStudent = await prisma.tutorStudent.findUnique({
-//                 where: { id: tutorStudentId },
-//                 include: {
-//                     Student: {
-//                         select: {
-//                             fullName: true,
-//                             email: true,
-//                         }
-//                     }
-//                 }
-//             });
-
-//             if (!tutorStudent) {
-//                 return { error: `TutorStudent with id ${tutorStudentId} not found` };
-//             }
-
-
-const newTutor = await prisma.user.findUnique({
-  where: { id: newTutorId },
-  select: {
-    fullName: true,
-    email: true,
-  }
-})
-
-if (!newTutor) {
-  return { error: `Tutor with id ${newTutorId} not found` };
-}
-
-// Update the tutor-student relationship
-await prisma.tutorStudent.update({
-  where: { id: tutorStudentId },
-  data: { tutorId: newTutorId },
-});
-
-try {
-  // Send notification email to affected parties
-  await sendTutorStudentUpdateEmail({
-    tutorName: newTutor.fullName,
-    studentName: tutorStudent.Student.fullName,
-    email: tutorStudent.Student.email,
-  });
-  console.log("Email sent successfully!");
-} catch (error) {
-  console.error("Error sending email:", error);
-  return { error: `Failed to send email for ${tutorStudent.Student.fullName}` };
-}
-
-return { success: true };
+    try {
+        // Lấy danh sách tutor và tutor-student
+        const tutorStudents = await prisma.tutorStudent.findMany({
+            include: {
+                Student: {
+                    select: {
+                        fullName: true,
+                        email: true,
+                    },
+                },
+                Tutor: {
+                    select: {
+                        id: true,
+                        fullName: true,
+                        email: true,
+                    },
+                },
+            },
         });
 
-const results = await Promise.all(updatePromises);
+        const tutors = await prisma.user.findMany({
+            where: {
+                role: "TUTOR",
+            },
+            select: {
+                id: true,
+                fullName: true,
+                email: true,
+            },
+        });
 
-// Check for errors during updates
-const errors = results.filter(result => result.error);
-if (errors.length > 0) {
-  return NextResponse.json({ error: errors }, { status: 400 });
+        return NextResponse.json({ tutorStudents, tutors });
+    } catch (error) {
+        console.error("Error fetching tutor students:", error);
+        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    }
 }
-
-//         return NextResponse.json({ message: 'Successfully updated tutor-student assignments' });
-//     } catch (error) {
-//         console.error("Error updating tutor-student:", error);
-//         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
-//     }
-// }
 
 export async function POST(req: Request) {
     try {
       const { tutorId, studentIds } = await req.json();
   
+      const userId = await getVerifiedUserIdFromCookie();
+      if (!userId) {
+        return NextResponse.json({ message: "Authentication required." }, { status: 401 });
+      }
+
       // Validate input
       if (!tutorId || !studentIds || !Array.isArray(studentIds)) {
         return NextResponse.json(
