@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { sendTutorStudentUpdateEmail } from '@/components/emails/sendTutorStudentUpdateEmail';
+import { sendTutorStudentUpdateEmail } from '@/lib/sendTutorStudentUpdateEmail';
 // import { sendTutorStudentUpdateEmail } from "@/lib/emails/sendTutorStudentUpdateEmail";
 
 
