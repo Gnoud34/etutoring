@@ -13,17 +13,17 @@ eTutoring is an online learning management system designed to manage students an
   - Tutors and Students management
   - Student attendance tracking
   - Homework assignments and submissions
-  - Real-time chat between students and tutors (using Supabase Realtime)
-  - Email notifications for schedule updates (using Resend)
-  - Online meeting integration (using Google Meet)
+  - Real-time chat between students and tutors (using Getstream.io)
+  - Email notifications for tutor updates (using Nodemailer)
+  - Online meeting integration (using Daily.co)
 
 ## 🛠 Tech Stack
-- **Frontend:** Next.js 15.1.7 (App Router), React 19, Tailwind CSS, ShadCN UI
+- **Frontend:** Next.js 15.2.4 (App Router), React 18.2, Tailwind CSS, ShadCN UI
 - **Backend:** Next.js API routes, Supabase, Prisma
-- **Authentication & Database:** Supabase
-- **Messaging:** Supabase Realtime
-- **Email Service:** Resend
-- **Calendar & Scheduling:** @react-big-calendar, Google Meet
+- **Database & Object Storage:** Supabase
+- **Messaging:** GetStream
+- **Email Service:** Nodemailer & Larksuite (SMTP)
+- **Meeting & Scheduling:** @react-big-calendar, Daily.co
 - **Deployment:** Coolify (CI/CD from GitHub)
 
 ## 🚀 Getting Started
