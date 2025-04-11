@@ -150,7 +150,7 @@ export async function POST(req: Request) {
               studentEmail: student.email,
                 studentName: student.fullName,
             })
-            console.log(`Send mail successful`);
+            console.log("Send mail successful");
 
           } catch (error) {
             console.error(`Failed to send email to ${student.email} or ${tutor.email}:`, error);
