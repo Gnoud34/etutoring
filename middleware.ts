@@ -64,7 +64,7 @@ export async function middleware(request: NextRequest) {
   const isPublicPage = publicPaths.some((path) => pathname === path);
 
   if (isPublicPage) {
-    if (token && (pathname === "/login" || pathname === "/landing")) {
+    if (token && (pathname === "/login")) {
       if (JWT_SECRET) {
         const authInfo = await verifyTokenAndGetAuthInfo(token, JWT_SECRET);
         if (authInfo) {
@@ -76,7 +76,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (!token || !JWT_SECRET) {
-    const redirectUrl = new URL("/landing", request.url);
+    const redirectUrl = new URL("/login", request.url);
     redirectUrl.searchParams.set("redirectedFrom", pathname);
     return NextResponse.redirect(redirectUrl);
   }
@@ -84,7 +84,7 @@ export async function middleware(request: NextRequest) {
   const authInfo = await verifyTokenAndGetAuthInfo(token, JWT_SECRET);
 
   if (!authInfo) {
-    const response = NextResponse.redirect(new URL("/landing", request.url));
+    const response = NextResponse.redirect(new URL("/login", request.url));
     response.cookies.delete("session_token");
     return response;
   }
@@ -111,7 +111,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  const response = NextResponse.redirect(new URL("/landing", request.url));
+  const response = NextResponse.redirect(new URL("/login", request.url));
   response.cookies.delete("session_token");
   return response;
 }
