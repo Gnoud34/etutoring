@@ -180,7 +180,7 @@ export async function POST(request: NextRequest) {
       newStartTime = new Date(startTimeISO);
       newEndTime = new Date(endTimeISO);
 
-      if (isNaN(newStartTime.getTime()) || isNaN(newEndTime.getTime())) {
+      if (Number.isNaN(newStartTime.getTime()) || Number.isNaN(newEndTime.getTime())) {
         return NextResponse.json(
           {
             success: false,

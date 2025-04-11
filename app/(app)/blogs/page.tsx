@@ -87,9 +87,13 @@ export default function BlogsListPage() {
         } else {
           throw new Error(data.message || "Định dạng dữ liệu API không đúng.");
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Error fetching blogs:", err);
-        setError(err.message || "Đã xảy ra lỗi khi tải danh sách blog.");
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Đã xảy ra lỗi khi tải danh sách blog."
+        );
       } finally {
         setLoading(false);
       }
@@ -109,10 +113,11 @@ export default function BlogsListPage() {
   // === Render Loading State ===
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8 max-w-3xl">
+      <div className="container mx-auto px-4 py-8 max-w-6xl">
         <h1 className="text-3xl font-bold mb-6">Đang tải bài viết...</h1>
         <div className="space-y-6">
           {Array.from({ length: 5 }).map((_, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
             <Card key={index}>
               <CardHeader>
                 <Skeleton className="h-6 w-3/4 mb-2" />
@@ -148,7 +153,7 @@ export default function BlogsListPage() {
 
   // === Render Blog List ===
   return (
-    <div className="container mx-auto px-4 py-8 max-w-3xl">
+    <div className="container mx-auto px-4 py-8 max-w-6xl">
       <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
         <h1 className="text-2xl lg:text-3xl font-semibold">Blog</h1>
         <Button asChild>
@@ -170,6 +175,7 @@ export default function BlogsListPage() {
               passHref
               legacyBehavior
             >
+              {/* biome-ignore lint/a11y/useValidAnchor: <explanation> */}
               <a className="block group">
                 {" "}
                 {/* Dùng <a> với legacyBehavior */}

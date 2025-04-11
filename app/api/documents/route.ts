@@ -72,8 +72,7 @@ async function getAllDocuments() {
   // Removed userId parameter
   try {
     const documents = await prisma.document.findMany({
-      // where: { userId: userId }, // <<< REMOVED filter by userId
-      where: {}, // Empty where clause to fetch all
+      where: {}, 
       include: {
         author: {
           select: { id: true, fullName: true, email: true, avatarUrl: true },

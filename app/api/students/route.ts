@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 
 interface JwtPayload {
   userId: string;
@@ -231,7 +231,6 @@ export async function GET(request: NextRequest) {
       );
     }
     return await getStudentById(idValidation.data, authInfo);
-  } else {
-    return await getAllowedStudentsList(authInfo);
   }
+    return await getAllowedStudentsList(authInfo);
 }

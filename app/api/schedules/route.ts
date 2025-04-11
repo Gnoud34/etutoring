@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import { z } from "zod"; // Import Zod for validation
 import { prisma } from "@/lib/prisma";
-import { Prisma } from "@prisma/client"; // Import Prisma types
+import type { Prisma } from "@prisma/client"; // Import Prisma types
 
 interface JwtPayload {
   userId: string;
@@ -111,7 +111,7 @@ async function getScheduleById(scheduleId: string, authInfo: AuthInfo) {
 
 async function getAllSchedulesForUser(authInfo: AuthInfo) {
   const { userId, role } = authInfo;
-  let whereClause: Prisma.ScheduleWhereInput = {}; // Explicitly type whereClause
+  let whereClause: Prisma.ScheduleWhereInput = {}; 
 
   switch (role) {
     case "ADMIN":
@@ -200,7 +200,6 @@ export async function GET(request: NextRequest) {
       );
     }
     return await getScheduleById(idValidation.data, authInfo);
-  } else {
-    return await getAllSchedulesForUser(authInfo);
   }
+    return await getAllSchedulesForUser(authInfo);
 }
