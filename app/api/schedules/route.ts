@@ -52,6 +52,7 @@ async function getScheduleById(scheduleId: string, authInfo: AuthInfo) {
                 fullName: true,
                 avatarUrl: true,
                 email: true,
+                username: true,
               },
             },
             Student: {
@@ -60,6 +61,7 @@ async function getScheduleById(scheduleId: string, authInfo: AuthInfo) {
                 fullName: true,
                 avatarUrl: true,
                 email: true,
+                username: true,
               },
             },
           },
@@ -139,6 +141,7 @@ async function getAllSchedulesForUser(authInfo: AuthInfo) {
                 fullName: true,
                 avatarUrl: true,
                 email: true,
+                username: true,
               },
             },
             Student: {
@@ -147,6 +150,7 @@ async function getAllSchedulesForUser(authInfo: AuthInfo) {
                 fullName: true,
                 avatarUrl: true,
                 email: true,
+                username: true,
               },
             },
           },

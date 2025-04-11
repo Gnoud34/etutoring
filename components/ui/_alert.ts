@@ -57,7 +57,7 @@ const changePasswordSchema = z
     path: ["newPassword"],
   });
 
-export async function PATCH(request: NextRequest) {
+export async function POST(request: NextRequest) {
   const userId = await getVerifiedUserIdFromCookie();
   if (!userId) {
     return NextResponse.json(
