@@ -99,3 +99,4 @@ or Overide Build command at Vercel Build & Developments Settings with `prisma ge
 - [NGUYEN THAI BINH](https://github.com/Nabi188)
 - [LO MINH TUAN](https://github.com/TuanBonn)
 - [NGUYEN TUAN DUONG](https://github.com/Gnoud34)
+- [NGUYEN PHU TIEN](https://github.com/Reversefall)
